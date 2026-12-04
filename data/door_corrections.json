@@ -1,0 +1,811 @@
+{
+  "description": "Human-reviewed head crops and non-head hard negatives from the reported failure clip. These frames are training/regression data, not independent test data. Coordinates are image annotations used only during dataset preparation.",
+  "video": "CameraModule/video5.mp4",
+  "heads": [
+    {
+      "frame": 615,
+      "bbox": [
+        800,
+        980,
+        960,
+        1080
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 630,
+      "bbox": [
+        800,
+        755,
+        990,
+        875
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 645,
+      "bbox": [
+        830,
+        720,
+        990,
+        880
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 660,
+      "bbox": [
+        750,
+        630,
+        920,
+        805
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 675,
+      "bbox": [
+        605,
+        450,
+        830,
+        650
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 690,
+      "bbox": [
+        450,
+        525,
+        660,
+        745
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 705,
+      "bbox": [
+        450,
+        275,
+        715,
+        500
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 720,
+      "bbox": [
+        340,
+        0,
+        620,
+        295
+      ],
+      "identity": "blue_green_dupatta"
+    },
+    {
+      "frame": 250,
+      "bbox": [
+        875,
+        900,
+        1075,
+        1080
+      ],
+      "identity": "red_dupatta"
+    },
+    {
+      "frame": 300,
+      "bbox": [
+        735,
+        675,
+        965,
+        885
+      ],
+      "identity": "red_dupatta"
+    },
+    {
+      "frame": 350,
+      "bbox": [
+        440,
+        90,
+        660,
+        315
+      ],
+      "identity": "red_dupatta"
+    },
+    {
+      "frame": 400,
+      "bbox": [
+        385,
+        0,
+        650,
+        235
+      ],
+      "identity": "red_dupatta"
+    },
+    {
+      "frame": 350,
+      "bbox": [
+        1430,
+        380,
+        1810,
+        765
+      ],
+      "identity": "plaid_man"
+    },
+    {
+      "frame": 400,
+      "bbox": [
+        1320,
+        365,
+        1595,
+        665
+      ],
+      "identity": "blue_man"
+    },
+    {
+      "frame": 450,
+      "bbox": [
+        745,
+        830,
+        950,
+        1050
+      ],
+      "identity": "white_man"
+    },
+    {
+      "frame": 500,
+      "bbox": [
+        1160,
+        715,
+        1370,
+        950
+      ],
+      "identity": "white_man"
+    },
+    {
+      "frame": 600,
+      "bbox": [
+        1100,
+        735,
+        1250,
+        865
+      ],
+      "identity": "yellow_cream_woman"
+    },
+    {
+      "frame": 645,
+      "bbox": [
+        1200,
+        145,
+        1430,
+        410
+      ],
+      "identity": "yellow_cream_woman"
+    },
+    {
+      "frame": 315,
+      "bbox": [
+        475,
+        520,
+        785,
+        780
+      ],
+      "identity": "red_dupatta"
+    },
+    {
+      "frame": 330,
+      "bbox": [
+        395,
+        460,
+        700,
+        715
+      ],
+      "identity": "red_dupatta"
+    }
+  ],
+  "negatives": [
+    {
+      "frame": 350,
+      "crop": [
+        1090,
+        325,
+        1305,
+        585
+      ],
+      "kind": "knee_trousers"
+    },
+    {
+      "frame": 350,
+      "crop": [
+        1130,
+        375,
+        1260,
+        555
+      ],
+      "kind": "knee_trousers"
+    },
+    {
+      "frame": 250,
+      "crop": [
+        1000,
+        620,
+        1120,
+        770
+      ],
+      "kind": "wrist_hand"
+    },
+    {
+      "frame": 250,
+      "crop": [
+        1220,
+        780,
+        1385,
+        950
+      ],
+      "kind": "wrist_hand"
+    },
+    {
+      "frame": 350,
+      "crop": [
+        720,
+        355,
+        910,
+        590
+      ],
+      "kind": "shoulder_clothing"
+    },
+    {
+      "frame": 640,
+      "crop": [
+        215,
+        520,
+        305,
+        645
+      ],
+      "kind": "hand_vehicle_fixture"
+    },
+    {
+      "frame": 700,
+      "crop": [
+        215,
+        520,
+        305,
+        645
+      ],
+      "kind": "hand_vehicle_fixture"
+    },
+    {
+      "frame": 730,
+      "crop": [
+        1580,
+        25,
+        1800,
+        225
+      ],
+      "kind": "seated_knee"
+    },
+    {
+      "frame": 640,
+      "crop": [
+        1580,
+        25,
+        1800,
+        225
+      ],
+      "kind": "seated_knee"
+    },
+    {
+      "frame": 366,
+      "crop": [
+        1280,
+        130,
+        1500,
+        430
+      ],
+      "kind": "backpack_strap"
+    },
+    {
+      "frame": 366,
+      "crop": [
+        1320,
+        160,
+        1470,
+        390
+      ],
+      "kind": "backpack_strap"
+    },
+    {
+      "frame": 350,
+      "crop": [
+        1300,
+        490,
+        1440,
+        720
+      ],
+      "kind": "backpack_strap"
+    },
+    {
+      "frame": 350,
+      "crop": [
+        1080,
+        340,
+        1300,
+        615
+      ],
+      "kind": "knee_trousers"
+    },
+    {
+      "frame": 250,
+      "crop": [
+        845,
+        665,
+        990,
+        790
+      ],
+      "kind": "bag_previously_mislabeled_as_head"
+    },
+    {
+      "frame": 362,
+      "crop": [
+        1300,
+        275,
+        1460,
+        475
+      ],
+      "kind": "backpack_strap_extra_review"
+    },
+    {
+      "frame": 362,
+      "crop": [
+        1315,
+        600,
+        1425,
+        740
+      ],
+      "kind": "hand_clothing_extra_review"
+    },
+    {
+      "frame": 421,
+      "crop": [
+        1145,
+        260,
+        1285,
+        505
+      ],
+      "kind": "backpack_strap_extra_review"
+    }
+  ],
+  "full_frames": [
+    {
+      "frame": 630,
+      "boxes": [
+        [
+          800,
+          755,
+          990,
+          875
+        ],
+        [
+          290,
+          0,
+          720,
+          255
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ],
+        [
+          1160,
+          430,
+          1390,
+          675
+        ]
+      ]
+    },
+    {
+      "frame": 645,
+      "boxes": [
+        [
+          830,
+          720,
+          990,
+          880
+        ],
+        [
+          290,
+          0,
+          720,
+          255
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ],
+        [
+          1200,
+          145,
+          1430,
+          410
+        ]
+      ]
+    },
+    {
+      "frame": 660,
+      "boxes": [
+        [
+          750,
+          630,
+          920,
+          805
+        ],
+        [
+          280,
+          0,
+          710,
+          255
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ],
+        [
+          1320,
+          0,
+          1660,
+          235
+        ]
+      ]
+    },
+    {
+      "frame": 675,
+      "boxes": [
+        [
+          605,
+          450,
+          830,
+          650
+        ],
+        [
+          260,
+          0,
+          700,
+          230
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ]
+      ]
+    },
+    {
+      "frame": 690,
+      "boxes": [
+        [
+          450,
+          525,
+          660,
+          745
+        ],
+        [
+          150,
+          0,
+          560,
+          180
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ]
+      ]
+    },
+    {
+      "frame": 705,
+      "boxes": [
+        [
+          450,
+          275,
+          715,
+          500
+        ],
+        [
+          35,
+          0,
+          470,
+          170
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ]
+      ]
+    },
+    {
+      "frame": 720,
+      "boxes": [
+        [
+          340,
+          0,
+          620,
+          295
+        ],
+        [
+          30,
+          0,
+          420,
+          155
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ]
+      ]
+    },
+    {
+      "frame": 350,
+      "boxes": [
+        [
+          440,
+          90,
+          665,
+          330
+        ],
+        [
+          1430,
+          380,
+          1810,
+          765
+        ],
+        [
+          880,
+          950,
+          1065,
+          1080
+        ],
+        [
+          1230,
+          1010,
+          1400,
+          1080
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ]
+      ]
+    },
+    {
+      "frame": 366,
+      "boxes": [
+        [
+          465,
+          0,
+          715,
+          220
+        ],
+        [
+          1520,
+          0,
+          1875,
+          285
+        ],
+        [
+          800,
+          850,
+          1020,
+          1060
+        ],
+        [
+          1200,
+          1015,
+          1440,
+          1080
+        ],
+        [
+          100,
+          710,
+          300,
+          870
+        ],
+        [
+          1810,
+          200,
+          1920,
+          395
+        ],
+        [
+          1810,
+          610,
+          1920,
+          765
+        ]
+      ]
+    }
+  ],
+  "annotation_corrections": [
+    {
+      "frame": 250,
+      "old_box": [
+        845,
+        665,
+        990,
+        790
+      ],
+      "corrected_box": [
+        875,
+        900,
+        1075,
+        1080
+      ],
+      "reason": "The old positive box covered a bag, not a head; visually rechecked original frame and crops. Old v4/v5 prepared datasets retain that incorrect crop and must not be mutated while training."
+    }
+  ],
+  "context_crops": [
+    {
+      "frame": 300,
+      "image_crop": [
+        320,
+        0,
+        1080,
+        930
+      ],
+      "boxes": [
+        [
+          735,
+          675,
+          965,
+          885
+        ]
+      ],
+      "method": "Visually reviewed crop with one visible head; preserves surrounding body, bag and rails. Other passengers are outside this crop."
+    },
+    {
+      "frame": 315,
+      "image_crop": [
+        320,
+        0,
+        1080,
+        930
+      ],
+      "boxes": [
+        [
+          475,
+          520,
+          785,
+          780
+        ]
+      ],
+      "method": "Visually reviewed crop with one visible head; preserves surrounding body, bag and rails. Other passengers are outside this crop."
+    },
+    {
+      "frame": 330,
+      "image_crop": [
+        320,
+        0,
+        1080,
+        930
+      ],
+      "boxes": [
+        [
+          395,
+          460,
+          700,
+          715
+        ]
+      ],
+      "method": "Visually reviewed crop with one visible head; preserves surrounding body, bag and rails. Other passengers are outside this crop."
+    }
+  ]
+}

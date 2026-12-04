@@ -1,0 +1,38 @@
+# Camera source. Use 0 for the default USB/webcam.
+source: 0
+
+# YOLO model. yolov8n.pt is small and good for real-time CPU testing.
+model: yolov8n.pt
+confidence: 0.4
+tracker: bytetrack.yaml
+image_size: 960
+
+# Display/camera behavior.
+window_name: Bus Door Person Counter
+frame_width: 1280
+frame_height: 720
+realtime_playback: true
+max_skip_frames: 10
+
+# Counting line.
+# line_y: null means "middle of the frame".
+# To draw your own boundary, run the app and left-click drag across the video.
+# Press s to save the drawn boundary to this file.
+line_y:
+boundary_start:
+boundary_end:
+line_move_step: 10
+deadzone_px: 12
+rearm_distance_px: 45
+boundary_margin_px: 80
+min_track_frames: 3
+
+# For an overhead bus-door view:
+# down = moving from top side of the image to bottom side counts as entry.
+# up = moving from bottom side of the image to top side counts as entry.
+entry_direction: down
+
+# Drawing.
+trail_length: 24
+highlight_seconds: 1.0
+show_help: true

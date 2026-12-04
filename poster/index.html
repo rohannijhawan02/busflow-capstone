@@ -1,0 +1,1574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BusFlow · CPG 2026-50</title>
+<style>
+  @page { size: 420mm 297mm; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; color: #0F2942; font: 18pt Arial, sans-serif; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: .45rem; padding: .55rem; background: #0F2942; color: white;
+  }
+  .toolbar button {
+    border: 1px solid #B8C9DC; border-radius: .35rem; padding: .3rem .6rem;
+    font: inherit; color: #0F2942; background: white; cursor: pointer;
+  }
+  .toolbar button[aria-pressed="true"] { background: #FFD582; }
+  .toolbar strong { margin-right: .5rem; }
+  .canvas { isolation: isolate; transform-origin: top left; overflow: hidden; }
+  .element { position: absolute; margin: 0; }
+  .image { display: block; object-fit: contain; }
+  .illustration { border-radius: 2mm; }
+  .card, .header-card, .tile { background: white; border-radius: 2.5mm; }
+  .card { box-shadow: 0 .65mm 1.4mm #0F294221; }
+  .card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    border: 1.5px solid #B8C9DC; pointer-events: none;
+  }
+  .bar { border-radius: 2.5mm 2.5mm 0 0; }
+  .navy { background: #0F2942; color: white; }
+  .teal { background: #0E5A64; color: white; }
+  .cream { background: #FFF9E8; }
+  .mint { background: #DAEEE8; }
+  .gold, .station { background: #FFD582; }
+  .station { border-radius: 50%; color: #0F2942; }
+  .text {
+    display: flex; flex-direction: column; justify-content: center;
+    line-height: 1.138888889; white-space: pre;
+  }
+  .line { display: block; }
+  .accent { color: #0E6B6B; }
+  .amber { color: #FFD582; }
+  .rule { background: #B8C9DC; }
+  @media screen {
+    html { background: #ECF1F7; }
+    .toolbar { position: sticky; top: 0; z-index: 1; }
+    #sheet { position: relative; margin: 1rem auto; }
+    .canvas { box-shadow: 0 .25rem 1rem #0F294237; }
+    .card.active { outline: 4px solid #A65D00; outline-offset: 2px; }
+  }
+  @media print {
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    html, body, #sheet { width: 420mm !important; height: 297mm !important; }
+    #sheet { position: relative; }
+    .toolbar { display: none !important; }
+    .canvas { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script id="hybrid-layout" type="application/json">
+{
+  "version": 3,
+  "units": "mm",
+  "page": {
+    "width": 420,
+    "height": 297,
+    "bleed": 0
+  },
+  "reading_order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "elements": [
+    {
+      "id": "canvas",
+      "parent": null,
+      "kind": "canvas",
+      "x": 0,
+      "y": 0,
+      "w": 420,
+      "h": 297,
+      "style": "",
+      "color": "#DCE6F2"
+    },
+    {
+      "id": "masthead",
+      "parent": "canvas",
+      "kind": "header",
+      "x": 10,
+      "y": 8,
+      "w": 400,
+      "h": 38,
+      "style": ""
+    },
+    {
+      "id": "students",
+      "parent": "masthead",
+      "kind": "box",
+      "x": 10,
+      "y": 8,
+      "w": 94,
+      "h": 38,
+      "style": "header-card navy"
+    },
+    {
+      "id": "student-1-bullet",
+      "parent": "students",
+      "kind": "text",
+      "x": 13,
+      "y": 12.54,
+      "w": 4,
+      "h": 7.232,
+      "style": "amber",
+      "lines": [
+        "•"
+      ],
+      "text": "•",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-1-name",
+      "parent": "students",
+      "kind": "text",
+      "x": 17.5,
+      "y": 12.54,
+      "w": 50.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "Yash Agarwal"
+      ],
+      "text": "Yash Agarwal",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-1-roll",
+      "parent": "students",
+      "kind": "text",
+      "x": 68.5,
+      "y": 12.54,
+      "w": 32.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "102306045"
+      ],
+      "text": "102306045",
+      "pt": 18,
+      "weight": 400,
+      "align": "right",
+      "tag": "p"
+    },
+    {
+      "id": "student-2-bullet",
+      "parent": "students",
+      "kind": "text",
+      "x": 13,
+      "y": 19.772,
+      "w": 4,
+      "h": 7.232,
+      "style": "amber",
+      "lines": [
+        "•"
+      ],
+      "text": "•",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-2-name",
+      "parent": "students",
+      "kind": "text",
+      "x": 17.5,
+      "y": 19.772,
+      "w": 50.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "Manthan Jain"
+      ],
+      "text": "Manthan Jain",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-2-roll",
+      "parent": "students",
+      "kind": "text",
+      "x": 68.5,
+      "y": 19.772,
+      "w": 32.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "102353005"
+      ],
+      "text": "102353005",
+      "pt": 18,
+      "weight": 400,
+      "align": "right",
+      "tag": "p"
+    },
+    {
+      "id": "student-3-bullet",
+      "parent": "students",
+      "kind": "text",
+      "x": 13,
+      "y": 27.003999999999998,
+      "w": 4,
+      "h": 7.232,
+      "style": "amber",
+      "lines": [
+        "•"
+      ],
+      "text": "•",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-3-name",
+      "parent": "students",
+      "kind": "text",
+      "x": 17.5,
+      "y": 27.003999999999998,
+      "w": 50.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "Rohan Nijhawan"
+      ],
+      "text": "Rohan Nijhawan",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-3-roll",
+      "parent": "students",
+      "kind": "text",
+      "x": 68.5,
+      "y": 27.003999999999998,
+      "w": 32.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "102303203"
+      ],
+      "text": "102303203",
+      "pt": 18,
+      "weight": 400,
+      "align": "right",
+      "tag": "p"
+    },
+    {
+      "id": "student-4-bullet",
+      "parent": "students",
+      "kind": "text",
+      "x": 13,
+      "y": 34.236000000000004,
+      "w": 4,
+      "h": 7.232,
+      "style": "amber",
+      "lines": [
+        "•"
+      ],
+      "text": "•",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-4-name",
+      "parent": "students",
+      "kind": "text",
+      "x": 17.5,
+      "y": 34.236000000000004,
+      "w": 50.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "Piyush Raj"
+      ],
+      "text": "Piyush Raj",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "student-4-roll",
+      "parent": "students",
+      "kind": "text",
+      "x": 68.5,
+      "y": 34.236000000000004,
+      "w": 32.5,
+      "h": 7.232,
+      "style": "",
+      "lines": [
+        "102303618"
+      ],
+      "text": "102303618",
+      "pt": 18,
+      "weight": 400,
+      "align": "right",
+      "tag": "p"
+    },
+    {
+      "id": "title-card",
+      "parent": "masthead",
+      "kind": "box",
+      "x": 108,
+      "y": 8,
+      "w": 258,
+      "h": 23,
+      "style": "header-card"
+    },
+    {
+      "id": "project-title",
+      "parent": "title-card",
+      "kind": "text",
+      "x": 112,
+      "y": 10,
+      "w": 250,
+      "h": 19,
+      "style": "",
+      "lines": [
+        "BusFlow : Smart Bus Monitoring and",
+        "Camera-Based Occupancy Intelligence System"
+      ],
+      "text": "BusFlow : Smart Bus Monitoring and Camera-Based Occupancy Intelligence System",
+      "pt": 22,
+      "weight": 700,
+      "align": "center",
+      "tag": "h1",
+      "accent": "BusFlow :"
+    },
+    {
+      "id": "group-pill",
+      "parent": "masthead",
+      "kind": "box",
+      "x": 108,
+      "y": 33,
+      "w": 78,
+      "h": 13,
+      "style": "header-card"
+    },
+    {
+      "id": "group",
+      "parent": "group-pill",
+      "kind": "text",
+      "x": 110,
+      "y": 34,
+      "w": 74,
+      "h": 11,
+      "style": "",
+      "lines": [
+        "Group: CPG 2026-50"
+      ],
+      "text": "Group: CPG 2026-50",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "mentor-pill",
+      "parent": "masthead",
+      "kind": "box",
+      "x": 190,
+      "y": 33,
+      "w": 176,
+      "h": 13,
+      "style": "header-card"
+    },
+    {
+      "id": "mentors",
+      "parent": "mentor-pill",
+      "kind": "text",
+      "x": 192,
+      "y": 34,
+      "w": 172,
+      "h": 11,
+      "style": "",
+      "lines": [
+        "Mentors: Dr. Sumit Kumar Aggarwal, Dr. Jyoti Maggu · CSE"
+      ],
+      "text": "Mentors: Dr. Sumit Kumar Aggarwal, Dr. Jyoti Maggu · CSE",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "logo-card",
+      "parent": "masthead",
+      "kind": "box",
+      "x": 370,
+      "y": 8,
+      "w": 40,
+      "h": 38,
+      "style": "header-card"
+    },
+    {
+      "id": "tiet-logo",
+      "parent": "logo-card",
+      "kind": "image",
+      "x": 371,
+      "y": 8,
+      "w": 38,
+      "h": 38,
+      "style": "",
+      "src": "assets/tiet_logo.png",
+      "alt": "Thapar Institute of Engineering and Technology"
+    },
+    {
+      "id": "panel-1",
+      "parent": "canvas",
+      "kind": "card",
+      "x": 10,
+      "y": 52,
+      "w": 96,
+      "h": 100,
+      "style": "cream",
+      "title_id": "panel-1-title"
+    },
+    {
+      "id": "panel-1-bar",
+      "parent": "panel-1",
+      "kind": "box",
+      "x": 10,
+      "y": 52,
+      "w": 96,
+      "h": 13,
+      "style": "bar navy"
+    },
+    {
+      "id": "panel-1-number",
+      "parent": "panel-1-bar",
+      "kind": "text",
+      "x": 13,
+      "y": 54,
+      "w": 9,
+      "h": 9,
+      "style": "station",
+      "lines": [
+        "1"
+      ],
+      "text": "1",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-1-title",
+      "parent": "panel-1-bar",
+      "kind": "text",
+      "x": 24,
+      "y": 53.5,
+      "w": 80,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "Problem & Goal"
+      ],
+      "text": "Problem & Goal",
+      "pt": 22,
+      "weight": 700,
+      "align": "left",
+      "tag": "h2"
+    },
+    {
+      "id": "rider-illustration",
+      "parent": "panel-1",
+      "kind": "image",
+      "x": 13,
+      "y": 67,
+      "w": 90,
+      "h": 48.4,
+      "style": "illustration",
+      "src": "assets/hero_punjab_wait.png",
+      "alt": "Punjab commuters checking the time while waiting at a bus stop."
+    },
+    {
+      "id": "late-buses",
+      "parent": "panel-1",
+      "kind": "text",
+      "x": 13,
+      "y": 116.4,
+      "w": 90,
+      "h": 14.5,
+      "style": "",
+      "lines": [
+        "• Late buses — riders",
+        "   check watches"
+      ],
+      "text": "• Late buses — riders    check watches",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "seat-crowding",
+      "parent": "panel-1",
+      "kind": "text",
+      "x": 13,
+      "y": 131.8,
+      "w": 90,
+      "h": 7.3,
+      "style": "",
+      "lines": [
+        "• Unknown seat crowding"
+      ],
+      "text": "• Unknown seat crowding",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "goal-bullet",
+      "parent": "panel-1",
+      "kind": "text",
+      "x": 13,
+      "y": 140.2,
+      "w": 3.5,
+      "h": 7.8,
+      "style": "",
+      "lines": [
+        "•"
+      ],
+      "text": "•",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "goal",
+      "parent": "panel-1",
+      "kind": "text",
+      "x": 16.6,
+      "y": 140.2,
+      "w": 88,
+      "h": 7.8,
+      "style": "",
+      "lines": [
+        "Goal: Live ETA + Crowd Count"
+      ],
+      "text": "Goal: Live ETA + Crowd Count",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "panel-2",
+      "parent": "canvas",
+      "kind": "card",
+      "x": 10,
+      "y": 160,
+      "w": 96,
+      "h": 129,
+      "style": "",
+      "title_id": "panel-2-title"
+    },
+    {
+      "id": "panel-2-bar",
+      "parent": "panel-2",
+      "kind": "box",
+      "x": 10,
+      "y": 160,
+      "w": 96,
+      "h": 13,
+      "style": "bar teal"
+    },
+    {
+      "id": "panel-2-number",
+      "parent": "panel-2-bar",
+      "kind": "text",
+      "x": 13,
+      "y": 162,
+      "w": 9,
+      "h": 9,
+      "style": "station",
+      "lines": [
+        "2"
+      ],
+      "text": "2",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-2-title",
+      "parent": "panel-2-bar",
+      "kind": "text",
+      "x": 24,
+      "y": 161.5,
+      "w": 80,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "Doorway Vision"
+      ],
+      "text": "Doorway Vision",
+      "pt": 22,
+      "weight": 700,
+      "align": "left",
+      "tag": "h2"
+    },
+    {
+      "id": "doorway-frame",
+      "parent": "panel-2",
+      "kind": "image",
+      "x": 14,
+      "y": 180,
+      "w": 88,
+      "h": 42.57,
+      "style": "illustration",
+      "src": "assets/fig1_doorway.png",
+      "alt": "Calibrated doorway frame 420 with the gate and inbound direction marked."
+    },
+    {
+      "id": "edge-strip",
+      "parent": "panel-2",
+      "kind": "image",
+      "x": 14,
+      "y": 231,
+      "w": 88,
+      "h": 15.84,
+      "style": "",
+      "src": "assets/edge_strip.png",
+      "alt": "YOLOv8n → ByteTrack → Door Gate"
+    },
+    {
+      "id": "doorway-checks",
+      "parent": "panel-2",
+      "kind": "box",
+      "x": 13,
+      "y": 254,
+      "w": 90,
+      "h": 26,
+      "style": "tile mint"
+    },
+    {
+      "id": "doorway-privacy",
+      "parent": "doorway-checks",
+      "kind": "text",
+      "x": 14.3,
+      "y": 257,
+      "w": 87.4,
+      "h": 8,
+      "style": "",
+      "lines": [
+        "• Video stays onboard (private)"
+      ],
+      "text": "• Video stays onboard (private)",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "doorway-events",
+      "parent": "doorway-checks",
+      "kind": "text",
+      "x": 14.3,
+      "y": 268,
+      "w": 87.4,
+      "h": 8,
+      "style": "",
+      "lines": [
+        "• 6/6 boardings · 0 false events"
+      ],
+      "text": "• 6/6 boardings · 0 false events",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "panel-3",
+      "parent": "canvas",
+      "kind": "card",
+      "x": 112,
+      "y": 52,
+      "w": 96,
+      "h": 237,
+      "style": "",
+      "title_id": "panel-3-title"
+    },
+    {
+      "id": "panel-3-bar",
+      "parent": "panel-3",
+      "kind": "box",
+      "x": 112,
+      "y": 52,
+      "w": 96,
+      "h": 13,
+      "style": "bar navy"
+    },
+    {
+      "id": "panel-3-number",
+      "parent": "panel-3-bar",
+      "kind": "text",
+      "x": 115,
+      "y": 54,
+      "w": 9,
+      "h": 9,
+      "style": "station",
+      "lines": [
+        "3"
+      ],
+      "text": "3",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-3-title",
+      "parent": "panel-3-bar",
+      "kind": "text",
+      "x": 126,
+      "y": 53.5,
+      "w": 80,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "System Architecture"
+      ],
+      "text": "System Architecture",
+      "pt": 22,
+      "weight": 700,
+      "align": "left",
+      "tag": "h2"
+    },
+    {
+      "id": "pipeline",
+      "parent": "panel-3",
+      "kind": "image",
+      "x": 116,
+      "y": 70,
+      "w": 88,
+      "h": 142.083,
+      "style": "illustration",
+      "src": "assets/winding_road_pipeline.png",
+      "alt": "Bus Camera + GPS → Route ETA [2] → For Passengers → For Operators."
+    },
+    {
+      "id": "architecture-status",
+      "parent": "panel-3",
+      "kind": "box",
+      "x": 116,
+      "y": 221,
+      "w": 88,
+      "h": 60,
+      "style": "tile cream"
+    },
+    {
+      "id": "fallback",
+      "parent": "architecture-status",
+      "kind": "text",
+      "x": 120,
+      "y": 229,
+      "w": 80,
+      "h": 24,
+      "style": "",
+      "lines": [
+        "• Separate timestamps ·",
+        "   Live/Schedule fallback"
+      ],
+      "text": "• Separate timestamps ·    Live/Schedule fallback",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "achar",
+      "parent": "architecture-status",
+      "kind": "text",
+      "x": 120,
+      "y": 254,
+      "w": 80,
+      "h": 19,
+      "style": "",
+      "lines": [
+        "• [2] Achar et al.,",
+        "   IEEE TITS 2020"
+      ],
+      "text": "• [2] Achar et al.,    IEEE TITS 2020",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "panel-4",
+      "parent": "canvas",
+      "kind": "card",
+      "x": 214,
+      "y": 52,
+      "w": 96,
+      "h": 125,
+      "style": "",
+      "title_id": "panel-4-title"
+    },
+    {
+      "id": "panel-4-bar",
+      "parent": "panel-4",
+      "kind": "box",
+      "x": 214,
+      "y": 52,
+      "w": 96,
+      "h": 13,
+      "style": "bar teal"
+    },
+    {
+      "id": "panel-4-number",
+      "parent": "panel-4-bar",
+      "kind": "text",
+      "x": 217,
+      "y": 54,
+      "w": 9,
+      "h": 9,
+      "style": "station",
+      "lines": [
+        "4"
+      ],
+      "text": "4",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-4-title",
+      "parent": "panel-4-bar",
+      "kind": "text",
+      "x": 228,
+      "y": 53.5,
+      "w": 80,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "Head Detection"
+      ],
+      "text": "Head Detection",
+      "pt": 22,
+      "weight": 700,
+      "align": "left",
+      "tag": "h2"
+    },
+    {
+      "id": "detection-chart",
+      "parent": "panel-4",
+      "kind": "image",
+      "x": 218,
+      "y": 69,
+      "w": 88,
+      "h": 50.95,
+      "style": "",
+      "src": "assets/fig3_detection.png",
+      "alt": "SCUT-HEAD Part B mAP50: v6 0.57, v7 0.79."
+    },
+    {
+      "id": "detection-kpi",
+      "parent": "panel-4",
+      "kind": "box",
+      "x": 218,
+      "y": 123,
+      "w": 88,
+      "h": 33,
+      "style": "tile mint"
+    },
+    {
+      "id": "map-gain",
+      "parent": "detection-kpi",
+      "kind": "text",
+      "x": 218,
+      "y": 123,
+      "w": 88,
+      "h": 11,
+      "style": "tile gold",
+      "lines": [
+        "+37% mAP50"
+      ],
+      "text": "+37% mAP50",
+      "pt": 22,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "detection-dataset",
+      "parent": "detection-kpi",
+      "kind": "text",
+      "x": 219,
+      "y": 134.4,
+      "w": 86,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "SCUT-HEAD Part B · 416 px"
+      ],
+      "text": "SCUT-HEAD Part B · 416 px",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "false-alarms",
+      "parent": "detection-kpi",
+      "kind": "text",
+      "x": 219,
+      "y": 145,
+      "w": 86,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "v6: 0 false alarms"
+      ],
+      "text": "v6: 0 false alarms",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "peng",
+      "parent": "panel-4",
+      "kind": "text",
+      "x": 218,
+      "y": 161,
+      "w": 88,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "[1] Peng et al., ICPR 2018"
+      ],
+      "text": "[1] Peng et al., ICPR 2018",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-5",
+      "parent": "canvas",
+      "kind": "card",
+      "x": 316,
+      "y": 52,
+      "w": 94,
+      "h": 125,
+      "style": "",
+      "title_id": "panel-5-title"
+    },
+    {
+      "id": "panel-5-bar",
+      "parent": "panel-5",
+      "kind": "box",
+      "x": 316,
+      "y": 52,
+      "w": 94,
+      "h": 13,
+      "style": "bar navy"
+    },
+    {
+      "id": "panel-5-number",
+      "parent": "panel-5-bar",
+      "kind": "text",
+      "x": 319,
+      "y": 54,
+      "w": 9,
+      "h": 9,
+      "style": "station",
+      "lines": [
+        "5"
+      ],
+      "text": "5",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-5-title",
+      "parent": "panel-5-bar",
+      "kind": "text",
+      "x": 330,
+      "y": 53.5,
+      "w": 78,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "Speed & Checks"
+      ],
+      "text": "Speed & Checks",
+      "pt": 22,
+      "weight": 700,
+      "align": "left",
+      "tag": "h2"
+    },
+    {
+      "id": "host-speed-chart",
+      "parent": "panel-5",
+      "kind": "image",
+      "x": 320,
+      "y": 69,
+      "w": 86,
+      "h": 49.143,
+      "style": "",
+      "src": "assets/fig4_host_speed.png",
+      "alt": "10.71 processing FPS and 9.22 end-to-end FPS."
+    },
+    {
+      "id": "tests",
+      "parent": "panel-5",
+      "kind": "text",
+      "x": 320,
+      "y": 122,
+      "w": 86,
+      "h": 14,
+      "style": "tile mint",
+      "lines": [
+        "83/83 ✓ Tests Pass"
+      ],
+      "text": "83/83 ✓ Tests Pass",
+      "pt": 22,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "onnx-size",
+      "parent": "panel-5",
+      "kind": "text",
+      "x": 320,
+      "y": 139,
+      "w": 86,
+      "h": 14,
+      "style": "tile gold",
+      "lines": [
+        "12.1 MB ONNX · Pi ARM64"
+      ],
+      "text": "12.1 MB ONNX · Pi ARM64",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "replay-platform",
+      "parent": "panel-5",
+      "kind": "text",
+      "x": 320,
+      "y": 156,
+      "w": 86,
+      "h": 14,
+      "style": "tile cream",
+      "lines": [
+        "Windows ONNX replay"
+      ],
+      "text": "Windows ONNX replay",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-6",
+      "parent": "canvas",
+      "kind": "card",
+      "x": 214,
+      "y": 185,
+      "w": 196,
+      "h": 104,
+      "style": "",
+      "title_id": "panel-6-title"
+    },
+    {
+      "id": "panel-6-bar",
+      "parent": "panel-6",
+      "kind": "box",
+      "x": 214,
+      "y": 185,
+      "w": 196,
+      "h": 13,
+      "style": "bar teal"
+    },
+    {
+      "id": "panel-6-number",
+      "parent": "panel-6-bar",
+      "kind": "text",
+      "x": 217,
+      "y": 187,
+      "w": 9,
+      "h": 9,
+      "style": "station",
+      "lines": [
+        "6"
+      ],
+      "text": "6",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "panel-6-title",
+      "parent": "panel-6-bar",
+      "kind": "text",
+      "x": 228,
+      "y": 186.5,
+      "w": 180,
+      "h": 10,
+      "style": "",
+      "lines": [
+        "Portals & Future Work"
+      ],
+      "text": "Portals & Future Work",
+      "pt": 22,
+      "weight": 700,
+      "align": "left",
+      "tag": "h2"
+    },
+    {
+      "id": "portal",
+      "parent": "panel-6",
+      "kind": "image",
+      "x": 218,
+      "y": 202,
+      "w": 88,
+      "h": 48.68,
+      "style": "",
+      "src": "assets/fig5_portal.png",
+      "alt": "Route 264 · Live passenger portal."
+    },
+    {
+      "id": "portal-build",
+      "parent": "panel-6",
+      "kind": "text",
+      "x": 218,
+      "y": 251.6,
+      "w": 88,
+      "h": 10.8,
+      "style": "",
+      "lines": [
+        "3 Role Portals · Vite Build"
+      ],
+      "text": "3 Role Portals · Vite Build",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "portal-markers",
+      "parent": "panel-6",
+      "kind": "text",
+      "x": 218,
+      "y": 264,
+      "w": 88,
+      "h": 11,
+      "style": "tile mint",
+      "lines": [
+        "5,716 Live OTD Markers"
+      ],
+      "text": "5,716 Live OTD Markers",
+      "pt": 18,
+      "weight": 700,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "portal-divider",
+      "parent": "panel-6",
+      "kind": "box",
+      "x": 310.7,
+      "y": 202,
+      "w": 0.38,
+      "h": 73,
+      "style": "rule"
+    },
+    {
+      "id": "happy-users",
+      "parent": "panel-6",
+      "kind": "image",
+      "x": 325,
+      "y": 199.5,
+      "w": 75,
+      "h": 36.11,
+      "style": "",
+      "src": "assets/happy_users_vignette.png",
+      "alt": "A passenger checks bus information while an operator monitors service."
+    },
+    {
+      "id": "future-work",
+      "parent": "panel-6",
+      "kind": "text",
+      "x": 316,
+      "y": 236,
+      "w": 90,
+      "h": 9,
+      "style": "",
+      "lines": [
+        "Future work"
+      ],
+      "text": "Future work",
+      "pt": 18,
+      "weight": 700,
+      "align": "left",
+      "tag": "h3"
+    },
+    {
+      "id": "future-doors-icon",
+      "parent": "panel-6",
+      "kind": "image",
+      "x": 316,
+      "y": 246,
+      "w": 9.5,
+      "h": 9.5,
+      "style": "",
+      "src": "assets/icon_doors.png",
+      "alt": ""
+    },
+    {
+      "id": "future-doors",
+      "parent": "panel-6",
+      "kind": "text",
+      "x": 327,
+      "y": 246,
+      "w": 79,
+      "h": 9.5,
+      "style": "",
+      "lines": [
+        "Multi-door buses"
+      ],
+      "text": "Multi-door buses",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "future-npu-icon",
+      "parent": "panel-6",
+      "kind": "image",
+      "x": 316,
+      "y": 256,
+      "w": 9.5,
+      "h": 9.5,
+      "style": "",
+      "src": "assets/icon_npu.png",
+      "alt": ""
+    },
+    {
+      "id": "future-npu",
+      "parent": "panel-6",
+      "kind": "text",
+      "x": 327,
+      "y": 256,
+      "w": 79,
+      "h": 9.5,
+      "style": "",
+      "lines": [
+        "Edge NPU chips"
+      ],
+      "text": "Edge NPU chips",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "future-graph-icon",
+      "parent": "panel-6",
+      "kind": "image",
+      "x": 316,
+      "y": 266,
+      "w": 9.5,
+      "h": 9.5,
+      "style": "",
+      "src": "assets/icon_graph.png",
+      "alt": ""
+    },
+    {
+      "id": "future-graph",
+      "parent": "panel-6",
+      "kind": "text",
+      "x": 327,
+      "y": 266,
+      "w": 79,
+      "h": 9.5,
+      "style": "",
+      "lines": [
+        "ConvLSTM/GNN ETA"
+      ],
+      "text": "ConvLSTM/GNN ETA",
+      "pt": 18,
+      "weight": 400,
+      "align": "left",
+      "tag": "p"
+    },
+    {
+      "id": "credit-rule",
+      "parent": "panel-6",
+      "kind": "box",
+      "x": 218,
+      "y": 277.1,
+      "w": 188,
+      "h": 0.38,
+      "style": "rule"
+    },
+    {
+      "id": "map-credit",
+      "parent": "panel-6",
+      "kind": "text",
+      "x": 218,
+      "y": 278.5,
+      "w": 188,
+      "h": 8.5,
+      "style": "",
+      "lines": [
+        "Leaflet · © OpenStreetMap contributors © CARTO"
+      ],
+      "text": "Leaflet · © OpenStreetMap contributors © CARTO",
+      "pt": 18,
+      "weight": 400,
+      "align": "center",
+      "tag": "p"
+    },
+    {
+      "id": "arrow-1-2",
+      "parent": "canvas",
+      "kind": "image",
+      "x": 53,
+      "y": 152.4,
+      "w": 10,
+      "h": 7.2,
+      "style": "",
+      "src": "assets/arrow_down.png",
+      "alt": ""
+    },
+    {
+      "id": "arrow-2-3",
+      "parent": "canvas",
+      "kind": "image",
+      "x": 106.15,
+      "y": 213,
+      "w": 5.7,
+      "h": 5.7,
+      "style": "",
+      "src": "assets/arrow_right.png",
+      "alt": ""
+    },
+    {
+      "id": "arrow-3-4",
+      "parent": "canvas",
+      "kind": "image",
+      "x": 208.15,
+      "y": 112,
+      "w": 5.7,
+      "h": 5.7,
+      "style": "",
+      "src": "assets/arrow_right.png",
+      "alt": ""
+    },
+    {
+      "id": "arrow-4-5",
+      "parent": "canvas",
+      "kind": "image",
+      "x": 310.15,
+      "y": 112,
+      "w": 5.7,
+      "h": 5.7,
+      "style": "",
+      "src": "assets/arrow_right.png",
+      "alt": ""
+    },
+    {
+      "id": "arrow-5-6",
+      "parent": "canvas",
+      "kind": "image",
+      "x": 358,
+      "y": 177.4,
+      "w": 10,
+      "h": 7.2,
+      "style": "",
+      "src": "assets/arrow_down.png",
+      "alt": ""
+    }
+  ]
+}
+</script>
+<script>
+  "use strict";
+  const layout = JSON.parse(document.querySelector("#hybrid-layout").textContent);
+  const app = document.querySelector("#app");
+  const descendants = new Map();
+  for (const item of layout.elements) {
+    if (!descendants.has(item.parent)) descendants.set(item.parent, []);
+    descendants.get(item.parent).push(item);
+  }
+
+  let zoom = "fit";
+  let station = 0;
+  const mm = value => value + "mm";
+
+  function fitPoster() {
+    const canvas = document.querySelector("#canvas");
+    const toolbar = document.querySelector(".toolbar");
+    const sheet = document.querySelector("#sheet");
+    const width = canvas.offsetWidth;
+    const height = canvas.offsetHeight;
+    const availableWidth = window.innerWidth - 32;
+    const availableHeight = window.innerHeight - toolbar.offsetHeight - 32;
+    const scale = zoom === "actual" ? 1 :
+      Math.max(.1, Math.min(1, availableWidth / width, availableHeight / height));
+    Object.assign(sheet.style, {width: scale * width + "px", height: scale * height + "px"});
+    canvas.style.transform = "scale(" + scale + ")";
+    for (const button of toolbar.querySelectorAll("[data-zoom]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.zoom === zoom));
+    }
+  }
+
+  function showStation(number) {
+    station = number;
+    for (const card of document.querySelectorAll(".card")) {
+      card.classList.toggle("active", card.id === "panel-" + station);
+    }
+    for (const button of document.querySelectorAll("[data-station]")) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.station) === station));
+    }
+    if (station && zoom === "actual") {
+      document.querySelector("#panel-" + station).scrollIntoView({block: "center", inline: "center"});
+    }
+  }
+
+  function setZoom(value) {
+    zoom = value;
+    fitPoster();
+  }
+
+  function saveLayout() {
+    const json = new Blob([JSON.stringify(layout, null, 2) + "\n"], {type: "application/json"});
+    const href = URL.createObjectURL(json);
+    const anchor = Object.assign(document.createElement("a"), {href, download: "hybrid_layout.json"});
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  }
+
+  function element(h, item, parent) {
+    const props = {
+      id: item.id,
+      className: "element " + item.kind + (item.style ? " " + item.style : ""),
+      style: {
+        left: mm(item.x - (parent?.x ?? 0)),
+        top: mm(item.y - (parent?.y ?? 0)),
+        width: mm(item.w),
+        height: mm(item.h)
+      }
+    };
+    if (item.kind === "text") {
+      Object.assign(props.style, {fontSize: item.pt + "pt", fontWeight: item.weight, textAlign: item.align});
+      return h(item.tag, props, ...item.lines.map((line, index) => h("span", {className: "line"},
+        index === 0 && item.accent
+          ? h("span", {className: "accent"}, item.accent)
+          : line,
+        index === 0 && item.accent ? line.slice(item.accent.length) : "")));
+    }
+    if (item.kind === "image") {
+      return h("img", {...props, src: item.src, alt: item.alt || "", draggable: false});
+    }
+    if (item.color) props.style.backgroundColor = item.color;
+    if (item.title_id) props["aria-labelledby"] = item.title_id;
+    const tag = {canvas: "main", header: "header", card: "section"}[item.kind] || "div";
+    return h(tag, props, ...(descendants.get(item.id) || []).map(child => element(h, child, item)));
+  }
+
+  function dom(tag, props, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(props)) {
+      if (name === "className") node.className = value;
+      else if (name === "style") Object.assign(node.style, value);
+      else if (name === "onClick") node.addEventListener("click", value);
+      else node.setAttribute(name, value);
+    }
+    node.append(...children);
+    return node;
+  }
+
+  function poster(h) {
+    const stations = layout.elements.filter(item => item.kind === "card");
+    const toolbar = h("nav", {className: "toolbar", "aria-label": "Posterskill"},
+      h("strong", {}, "posterskill"),
+      h("button", {type: "button", "data-zoom": "fit", onClick: () => setZoom("fit")}, "Fit"),
+      h("button", {type: "button", "data-zoom": "actual", onClick: () => setZoom("actual")}, "100%"),
+      ...stations.map((card, index) => {
+        const number = index + 1;
+        const heading = layout.elements.find(item => item.id === card.title_id);
+        const label = number + " · " + heading.text;
+        return h("button", {type: "button", "data-station": number,
+          "aria-label": label, title: label, onClick: () => showStation(station === number ? 0 : number)
+        }, String(number));
+      }),
+      h("button", {type: "button", onClick: saveLayout}, "Save layout"),
+      h("button", {type: "button", onClick: () => window.print()}, "Print"));
+    return h("div", {}, toolbar, h("div", {id: "sheet"}, element(h, descendants.get(null)[0])));
+  }
+
+  app.replaceChildren(poster(dom));
+  app.dataset.renderer = "offline";
+  fitPoster();
+  showStation(0);
+  window.addEventListener("resize", fitPoster);
+  window.posterAPI = {
+    fit: () => setZoom("fit"),
+    getLayout: () => structuredClone(layout),
+    saveConfig: saveLayout,
+    showStation
+  };
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = Object.assign(document.createElement("script"),
+        {src, crossOrigin: "anonymous", onload: resolve, onerror: reject});
+      document.head.append(script);
+    });
+  }
+
+  if (!new URLSearchParams(location.search).has("offline")) {
+    const cdn = "https://cdn.jsdelivr.net/npm/";
+    loadScript(cdn + "react@18.2.0/umd/react.production.min.js")
+      .then(() => loadScript(cdn + "react-dom@18.2.0/umd/react-dom.production.min.js"))
+      .then(() => {
+        const root = ReactDOM.createRoot(app);
+        ReactDOM.flushSync(() => root.render(poster(React.createElement)));
+        fitPoster();
+        showStation(station);
+        app.dataset.renderer = "react";
+      })
+      .catch(() => { /* The offline poster is already mounted. */ });
+  }
+</script>
+</body>
+</html>

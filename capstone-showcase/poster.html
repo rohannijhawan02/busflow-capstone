@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BusFlow | Capstone Poster</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/styles/fonts.css">
+  <link rel="stylesheet" href="/src/styles/poster.css">
+  <link rel="stylesheet" href="/src/styles/poster-charts.css">
+</head>
+<body>
+  <div class="poster-toolbar">
+    <button type="button" id="poster-print" disabled>Print A3 poster</button>
+  </div>
+
+  <main class="poster-sheet" aria-labelledby="poster-title">
+    <header class="poster-header">
+      <div class="poster-roster">
+        <h2>Project team</h2>
+        <ul aria-label="Project team">
+          <li><strong>Manthan Jain</strong><span>102353005</span></li>
+          <li><strong>Yash Aggarwal</strong><span>102306045</span></li>
+          <li><strong>Rohan Nijhawan</strong><span>102303203</span></li>
+          <li><strong>Piyush Raj</strong><span>102303618</span></li>
+        </ul>
+      </div>
+
+      <div class="poster-identity">
+        <div class="poster-title-card">
+          <p>BusFlow · CPG 2026-50 · UCS794 · Computer Science and Engineering</p>
+          <h1 id="poster-title">Smart Bus Monitoring and Camera-Based<br>Occupancy Intelligence System</h1>
+        </div>
+        <div class="poster-credit">
+          <strong>Mentor:</strong> Dr. Sumit Kumar Aggarwal
+          <strong>Co-mentor:</strong> Dr. Jyoti Maggu
+        </div>
+      </div>
+
+      <div class="poster-institute">
+        <img src="/showcase-assets/tiet_logo.png" alt="Thapar Institute of Engineering and Technology, Patiala">
+        <p>TIET, Patiala</p>
+      </div>
+    </header>
+
+    <div class="poster-columns">
+      <div class="poster-column poster-overview">
+        <section class="poster-panel poster-panel--green">
+          <h2>1. Problem</h2>
+          <div class="poster-panel-body">
+            <p>Riders need two answers: When will the bus arrive? Is there room to board?</p>
+            <p>Bus locations alone do not provide reliable arrival estimates or passenger occupancy information.</p>
+          </div>
+        </section>
+
+        <section class="poster-panel">
+          <h2>2. Objectives</h2>
+          <div class="poster-panel-body">
+            <ul class="poster-bullets">
+              <li>Count passenger boardings and exits using doorway tracking.</li>
+              <li>Estimate bus arrivals, accounting for dwell time.</li>
+              <li>Share bus status across three user portals.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="poster-panel">
+          <h2>3. Doorway Method</h2>
+          <div class="poster-panel-body">
+            <figure class="poster-camera">
+              <a href="/showcase-assets/panel_vision_tracking.png">
+                <img src="/showcase-assets/panel_vision_tracking.png" alt="Report Chapter 5 overhead replay with tracked heads at the calibrated doorway gate.">
+              </a>
+              <figcaption>Overhead camera-based tracking replay.</figcaption>
+            </figure>
+            <p>Two observations beyond the doorway gate confirm a crossing.</p>
+            <p>Passenger movement is counted only after a confirmed crossing.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="poster-column poster-system">
+        <section class="poster-panel">
+          <h2>4. System Architecture</h2>
+          <figure class="poster-panel-body poster-flow" aria-label="Data flow from onboard counting and position sources through the backend design to the three frontend dashboards">
+            <div class="poster-flow-inputs">
+              <div>
+                <div class="poster-flow-box">
+                  <h3>Edge ML · Implemented</h3>
+                  <p>RGB camera → YOLOv8n → Tracking + doorway gate</p>
+                </div>
+                <p class="poster-flow-arrow">MQTT counts</p>
+              </div>
+              <div>
+                <div class="poster-flow-box poster-flow-box--design">
+                  <h3>Feeds · Design</h3>
+                  <p>GNSS positions · Delhi OTD<br>GTFS + routes</p>
+                </div>
+                <p class="poster-flow-arrow">Route matching + fixes</p>
+              </div>
+            </div>
+            <div class="poster-flow-box poster-flow-box--design">
+              <h3>Backend · Architecture specified</h3>
+              <p>NestJS + PostgreSQL<br>MQTT → HTTP · Kalman ETA<br>Counts + ETA → Bus snapshot</p>
+            </div>
+            <p class="poster-flow-arrow">REST + Socket.IO</p>
+            <div class="poster-flow-box">
+              <h3>Frontend · Build verified</h3>
+              <p>React + Leaflet</p>
+              <ul class="poster-flow-roles" aria-label="Dashboard roles">
+                <li>Passenger</li><li>Driver</li><li>Authority</li>
+              </ul>
+            </div>
+            <ul class="poster-flow-legend" aria-label="Architecture status legend">
+              <li><span class="poster-flow-key poster-flow-key--verified" aria-hidden="true"></span>Green — Implemented / verified</li>
+              <li><span class="poster-flow-key poster-flow-key--design" aria-hidden="true"></span>Blue — Designed / specified</li>
+              <li><span class="poster-flow-key poster-flow-key--planned" aria-hidden="true"></span>Dashed arrows — Planned integration</li>
+            </ul>
+          </figure>
+        </section>
+
+        <section class="poster-panel">
+          <h2>5. Report Dashboard Captures</h2>
+          <div class="poster-panel-body poster-portals">
+            <figure>
+              <a href="/showcase-assets/panel_passenger_tracking.png" aria-label="Open archived Passenger tracking screenshot">
+                <img src="/showcase-assets/panel_passenger_tracking.png" alt="Passenger tracking map, showing an unavailable ETA.">
+              </a>
+              <figcaption><strong>Passenger</strong>Next stop · ETA N/A</figcaption>
+            </figure>
+            <figure>
+              <a href="/showcase-assets/panel_driver_dashboard.png" aria-label="Open archived Driver dashboard screenshot">
+                <img src="/showcase-assets/panel_driver_dashboard.png" alt="Driver dashboard with stops and manual count controls.">
+              </a>
+              <figcaption><strong>Driver</strong>Manual count edits</figcaption>
+            </figure>
+            <figure>
+              <a href="/showcase-assets/panel_authority_map.png" aria-label="Open archived Authority fleet map screenshot">
+                <img src="/showcase-assets/panel_authority_map.png" alt="Authority map with fleet markers and route filters.">
+              </a>
+              <figcaption><strong>Authority</strong>Fleet map and alerts</figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+
+      <div class="poster-column poster-vision">
+        <section class="poster-panel poster-panel--green poster-chart-panel">
+          <h2>6. Doorway Count Results</h2>
+          <div id="poster-crossing-chart" class="poster-panel-body"></div>
+        </section>
+
+        <section class="poster-panel poster-panel--green poster-chart-panel">
+          <h2>7. Detector Benchmarks</h2>
+          <div id="poster-vision-chart" class="poster-panel-body"></div>
+        </section>
+      </div>
+
+      <div class="poster-column poster-arrivals">
+        <section class="poster-panel poster-panel--green poster-chart-panel">
+          <h2>8. Host Replay Throughput</h2>
+          <div id="poster-throughput-chart" class="poster-panel-body"></div>
+        </section>
+
+        <section class="poster-panel">
+          <h2>9. Conclusions</h2>
+          <div class="poster-panel-body">
+            <p>Reference replay supports v6 for pilot evaluation.</p>
+            <p>The team packaged the offline Pi bundle and verified the builds of all three dashboards.</p>
+            <p>Field ETA error remains unmeasured.</p>
+          </div>
+        </section>
+
+        <section class="poster-panel">
+          <h2>10. Future Work</h2>
+          <div class="poster-panel-body poster-release">
+            <ul class="poster-bullets">
+              <li>Test mounted Pi counting on held-out trips.</li>
+              <li>Verify edge-to-portal delivery.</li>
+              <li>Measure stop ETA error in the field.</li>
+            </ul>
+            <figure class="poster-qr">
+              <canvas id="poster-qr" width="160" height="160" role="img"></canvas>
+              <figcaption id="poster-qr-label">Scan for repo handoff</figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="poster-references">
+      <h2>References</h2>
+      <ol>
+        <li><strong>BusFlow report · Ch. 4</strong> Architecture</li>
+        <li><strong>Ch. 5</strong> Screenshots, tests and replay results</li>
+        <li><strong>Ch. 6</strong> Conclusions and future work</li>
+      </ol>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/poster.js"></script>
+</body>
+</html>

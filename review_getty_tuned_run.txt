@@ -1,0 +1,2 @@
+{"active_tracks": 1, "doorway_mass": 0.0, "entered": 0, "entered_total": 3, "estimated_people": 0.0, "exited": 0, "exited_total": 0, "mode": "discrete_tracking", "net_delta": 0, "occupancy": 3, "vertical_flow_pixels": 0.0}
+Processed 888 frames; final occupancy=3; total_in=3; total_out=0; frames_with_detections=815; peak_tracks=5

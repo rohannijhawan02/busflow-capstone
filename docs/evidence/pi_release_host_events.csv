@@ -1,0 +1,7 @@
+frame,seconds,track_id,direction,basis,entered_total,exited_total,occupancy,head_mass,supported_observations
+344,13.751,17,entered,confirmed,1,0,1,,
+362,14.47,15,entered,confirmed,2,0,2,,
+421,16.829,27,entered,confirmed,3,0,3,,
+539,21.546,22,entered,confirmed,4,0,4,,
+646,25.823,44,entered,confirmed,5,0,5,,
+709,28.341,49,entered,confirmed,6,0,6,,

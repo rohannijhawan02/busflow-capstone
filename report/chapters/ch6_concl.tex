@@ -1,0 +1,49 @@
+\clearpage
+\pghead{CONCLUSIONS AND FUTURE DIRECTIONS}
+\begingroup
+\setlength{\emergencystretch}{2em}
+
+\sech{6.1 Conclusions}
+
+The BusFlow capstone brought together four layers: onboard counting, position acquisition, central processing, and role-specific portals. The edge module runs a YOLOv8n ONNX detector with ByteTrack-style association and a calibrated doorway state machine to count completed boardings and alightings~\cite{yolov8,bytetrack2022}. The offline Raspberry Pi ARM64 bundle packages the model and dependencies. In Windows host replay, its ONNX crossing events matched the PyTorch reference, and the full run averaged 9.22 frames per second end to end.
+
+\medskip
+The position and server design combines onboard GNSS fixes with authorized Delhi Open Transit Data (OTD) positions and the static GTFS catalog~\cite{otd_docs,otd_realtime}. Its route-constrained spatial Kalman engine uses along-route progress, running pace, and stop dwell to estimate arrivals~\cite{achar2020}. The NestJS architecture specifies PostgreSQL for durable records and optional Redis for recent state. The Passenger, Driver, and Authority portals use React and Leaflet. The edge suite passed 83 of 83 tests, and the Vite production build succeeded.
+
+\medskip
+The architecture brings independently timed position and occupancy updates together in a bus snapshot with separate freshness fields. Onboard processing turns doorway footage into directional counts and keeps raw images out of telemetry. This gives the three portals a common way to present bus location, arrival estimates, and occupancy while preserving passenger privacy at the point of capture.
+
+\medskip
+\sech{6.2 Environmental, Economic and Societal Benefits}
+
+\textbf{Environmental.} Predictable arrival and crowding information could make the bus a practical alternative for some private-vehicle trips. Progress and dwell records could help operators distinguish stop service from idling. Processing footage onboard lets the system send small count messages and avoids continuous video upload~\cite{arthurs2022}. Energy, idling, and travel behaviour would need to be measured in a pilot.
+
+\medskip
+\textbf{Economic.} A low-cost Raspberry Pi and an open stack based on ONNX Runtime, GTFS, and OpenStreetMap limit the hardware and software needed for a pilot~\cite{gtfs_schedule,gtfs_rt,osm_license}. Compact count messages can reduce cellular data use. Once counts and route assignments are reliable, operators could compare loads by time and route to assess where an extra trip or a larger bus is warranted. Mounting, connectivity, and recalibration remain operating costs.
+
+\medskip
+\textbf{Societal.} For a rider making a connection, a stop ETA answers the question ``Is there time to wait?'' A recent occupancy count helps answer ``Is there likely to be room to board?'' A pilot could test whether riders use either value when choosing a service. The Driver interface provides a dialler action and can submit an emergency alert. With verified delivery and an operator response procedure, the bus and location details could help a dispatcher direct assistance.
+
+\clearpage
+\sech{6.3 Reflections}
+
+We changed models and thresholds before the frame-250 audit exposed a bag labelled as the head of the passenger in the red dupatta. We corrected the annotation, kept the bag as a hard negative, and checked whether the passenger's crossing was recovered. Widening the early gate had already raised the baseline from two to five of six boardings, which showed how detector and geometry failures could compound.
+
+\medskip
+The v6 image splits had no exact byte duplicates across them, yet train and test shared 66 source-video groups. A random image split can place near-identical views of the same passage on both sides. Holding out whole recordings would give a clearer measure of transfer across doors and cameras.
+
+\medskip
+In BusFlow, an occupancy of 25 appeared as 25\% to passengers and 25 out of 50 to staff, whose view implies 50\%. That discrepancy exposed the need to define count, capacity, and update time at the interface. Delhi OTD's approximate stop times taught a related lesson~\cite{otd_docs}. Arrival estimates need a visible source and age. Our design distinguishes live, degraded live, schedule-based, and unavailable outputs.
+
+\medskip
+\sech{6.4 Future Work}
+
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+\item \textbf{Multi-door and multi-camera counting.} Fuse crossings across synchronized camera views for articulated, high-capacity buses and suppress duplicate counts where views overlap.
+\item \textbf{Accelerated edge inference.} Benchmark hardware NPUs and TensorRT for higher frame rates across simultaneous streams under onboard power and thermal limits.
+\item \textbf{Spatio-temporal ETA models.} Train ConvLSTM and graph neural network models on accumulated seasonal municipal archives and compare their arrival estimates with the spatial Kalman baseline.
+\item \textbf{Fleet demand forecasting.} Use stop-level ridership patterns to forecast demand and evaluate dynamic headway and dispatch decisions.
+\item \textbf{Longitudinal impact assessment.} Track shifts in travel mode and changes in emissions across partner municipal transit corridors.
+\end{enumerate}
+\endgroup

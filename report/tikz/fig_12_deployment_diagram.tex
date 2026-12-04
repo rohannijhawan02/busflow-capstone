@@ -1,0 +1,152 @@
+\begin{tikzpicture}[x=0.013cm, y=-0.013cm,
+  every node/.style={inner sep=0pt, outer sep=0pt, text=black},
+  flow/.style={-{Stealth[length=3.5pt,width=3pt]}, line width=.55pt},
+  proposed/.style={dash pattern=on 3pt off 1.8pt},
+  line join=round]
+
+  % <<device>> Raspberry Pi 4 / 5
+  \path[fill=black!4, draw=black, line width=0.435pt] (30,0) rectangle (629,458);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.77}{8.77}\selectfont}] at (44,31) {<<device>> Raspberry Pi 4 / 5};
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (54,60) {Raspberry Pi OS Lite Trixie \(\cdot\) ARM64 (aarch64) \(\cdot\) Python 3.13};
+  \path[fill=white, draw=black, line width=0.435pt] (51,83) rectangle (323,170);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (64,107) {USB / CSI camera};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,129) {OpenCV USB or Picamera2};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,150) {Calibrated overhead view};
+  \path[fill=white, draw=black, line width=0.348pt] (295,94) rectangle (310,109);
+  \path[fill=white, draw=black, line width=0.29pt] (292,97) rectangle (298,100);
+  \path[fill=white, draw=black, line width=0.29pt] (292,103) rectangle (298,106);
+  \path[fill=white, draw=black, line width=0.435pt] (340,83) rectangle (607,170);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (353,107) {GNSS receiver};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (353,129) {UART or USB};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (353,150) {Timestamped WGS-84 fixes};
+  \path[fill=white, draw=black, line width=0.348pt] (579,94) rectangle (594,109);
+  \path[fill=white, draw=black, line width=0.29pt] (576,97) rectangle (582,100);
+  \path[fill=white, draw=black, line width=0.29pt] (576,103) rectangle (582,106);
+  \path[fill=white, draw=black, line width=0.435pt] (51,197) rectangle (323,299);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (64,221) {Edge door counter};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,243) {YOLOv8n v6 \(\cdot\) 416 px ONNX};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,264) {ONNX Runtime 1.23.2 \(\cdot\) CPU};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,285) {Track, count and emit JSON};
+  \path[fill=white, draw=black, line width=0.348pt] (295,208) rectangle (310,223);
+  \path[fill=white, draw=black, line width=0.29pt] (292,211) rectangle (298,214);
+  \path[fill=white, draw=black, line width=0.29pt] (292,217) rectangle (298,220);
+  \path[fill=white, draw=black, line width=0.435pt, proposed] (340,197) rectangle (607,299);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (353,221) {GNSS capture process};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (353,243) {Fix validation and queue};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (353,264) {Authenticated HTTPS uplink};
+  \path[fill=white, draw=black, line width=0.348pt] (579,208) rectangle (594,223);
+  \path[fill=white, draw=black, line width=0.29pt] (576,211) rectangle (582,214);
+  \path[fill=white, draw=black, line width=0.29pt] (576,217) rectangle (582,220);
+  \draw[flow] (187,170) -- (187,197);
+  \draw[flow, proposed] (472,170) -- (472,197);
+  \path[fill=white, draw=black, line width=0.435pt] (51,340) rectangle (607,448);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (64,364) {<<artifact>> \texttt{bus-counter-raspberry-pi.zip}};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,386) {Headless app and Pi profile \(\cdot\) v6 ONNX weights};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,407) {Hash-locked setup scripts + 11 offline wheels};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,428) {Optional CSI support uses OS \texttt{python3-picamera2}};
+  \draw[flow] (187,340) -- (187,299);
+
+  % <<execution environment>> Central server
+  \path[fill=black!4, draw=black, line width=0.435pt] (688,0) rectangle (1289,458);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.77}{8.77}\selectfont}] at (702,31) {<<execution environment>> Central server};
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (712,60) {NestJS deployment \(\cdot\) REST + Socket.IO};
+  \path[fill=white, draw=black, line width=0.435pt] (709,83) rectangle (966,184);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (722,107) {GPS and OTD ingest};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,129) {Telemetry endpoint};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,150) {Delhi collector + GTFS import};
+  \path[fill=white, draw=black, line width=0.348pt] (938,94) rectangle (953,109);
+  \path[fill=white, draw=black, line width=0.29pt] (935,97) rectangle (941,100);
+  \path[fill=white, draw=black, line width=0.29pt] (935,103) rectangle (941,106);
+  \path[fill=white, draw=black, line width=0.435pt] (1001,83) rectangle (1267,184);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (1014,107) {ETA worker};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (1014,129) {Metric map-match and stop tracker};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (1014,150) {Time-domain / spatial Kalman};
+  \path[fill=white, draw=black, line width=0.348pt] (1239,94) rectangle (1254,109);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,97) rectangle (1242,100);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,103) rectangle (1242,106);
+  \path[fill=white, draw=black, line width=0.435pt] (709,209) rectangle (966,297);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (722,233) {Occupancy ingestion};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,255) {POST \texttt{/telemetry/occupancy}};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,276) {Driver or telemetry adapter};
+  \path[fill=white, draw=black, line width=0.348pt] (938,220) rectangle (953,235);
+  \path[fill=white, draw=black, line width=0.29pt] (935,223) rectangle (941,226);
+  \path[fill=white, draw=black, line width=0.29pt] (935,229) rectangle (941,232);
+  \path[fill=white, draw=black, line width=0.435pt] (1001,209) rectangle (1267,297);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (1014,233) {Serving and auth};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (1014,255) {Versioned bus snapshot};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (1014,276) {REST, Socket.IO and Setu};
+  \path[fill=white, draw=black, line width=0.348pt] (1239,220) rectangle (1254,235);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,223) rectangle (1242,226);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,229) rectangle (1242,232);
+  \path[fill=white, draw=black, line width=0.435pt] (709,321) rectangle (966,408);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (722,345) {PostgreSQL};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,367) {Feed versions and observations};
+  \path[fill=white, draw=black, line width=0.348pt] (938,332) rectangle (953,347);
+  \path[fill=white, draw=black, line width=0.29pt] (935,335) rectangle (941,338);
+  \path[fill=white, draw=black, line width=0.29pt] (935,341) rectangle (941,344);
+  \path[fill=white, draw=black, line width=0.435pt] (1001,321) rectangle (1267,408);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (1014,345) {Redis or process cache};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (1014,367) {Shared or local latest state};
+  \path[fill=white, draw=black, line width=0.348pt] (1239,332) rectangle (1254,347);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,335) rectangle (1242,338);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,341) rectangle (1242,344);
+  \draw[flow] (966,129) -- (1001,129);
+  \draw[flow] (1134,184) -- (1134,209);
+  \draw[flow] (966,252) -- (1001,252);
+  \draw[line width=0.52pt] (966,278) -- (985,278) -- (985,366) -- (966,366);
+  \draw[line width=0.52pt] (1134,297) -- (1134,321);
+  \draw[flow, proposed] (607,217) -- (656,217) -- (656,129) -- (709,129);
+  \node[anchor=base, font={\rmfamily\bfseries\fontsize{5.18}{6.18}\selectfont}] at (658,105) {HTTPS};
+  \draw[flow, proposed] (323,283) -- (330,283) -- (330,311) -- (670,311) -- (670,258) -- (709,258);
+  \node[anchor=base, font={\rmfamily\bfseries\fontsize{5.18}{6.18}\selectfont}] at (474,327) {MQTT / stdout \(\to\) adapter};
+
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,431) {Release ZIP checked on a Windows host.};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,452) {Offline ARM64 bundle uses SHA-256 verification and a setup script.};
+
+  % <<external services>> Data and identity
+  \path[fill=black!4, draw=black, line width=0.435pt] (30,540) rectangle (629,745);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.77}{8.77}\selectfont}] at (44,571) {<<external services>> Data and identity};
+  \path[fill=white, draw=black, line width=0.435pt] (51,593) rectangle (323,690);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (64,617) {Delhi OTD};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,639) {Authorized \texttt{VehiclePositions.pb}};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (64,660) {Static GTFS catalog};
+  \path[fill=white, draw=black, line width=0.348pt] (295,604) rectangle (310,619);
+  \path[fill=white, draw=black, line width=0.29pt] (292,607) rectangle (298,610);
+  \path[fill=white, draw=black, line width=0.29pt] (292,613) rectangle (298,616);
+  \path[fill=white, draw=black, line width=0.435pt] (340,593) rectangle (607,690);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (353,617) {Setu};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (353,639) {DigiLocker / hosted eKYC};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (353,660) {Backend start / complete};
+  \path[fill=white, draw=black, line width=0.348pt] (579,604) rectangle (594,619);
+  \path[fill=white, draw=black, line width=0.29pt] (576,607) rectangle (582,610);
+  \path[fill=white, draw=black, line width=0.29pt] (576,613) rectangle (582,616);
+
+  % <<execution environment>> Client browser
+  \path[fill=black!4, draw=black, line width=0.435pt] (688,540) rectangle (1289,745);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.77}{8.77}\selectfont}] at (702,571) {<<execution environment>> Client browser};
+  \path[fill=white, draw=black, line width=0.435pt] (709,593) rectangle (966,690);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (722,617) {BusFlow web client};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,639) {React 18 \(\cdot\) Vite 6 build};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (722,660) {Passenger / Driver / Authority};
+  \path[fill=white, draw=black, line width=0.348pt] (938,604) rectangle (953,619);
+  \path[fill=white, draw=black, line width=0.29pt] (935,607) rectangle (941,610);
+  \path[fill=white, draw=black, line width=0.29pt] (935,613) rectangle (941,616);
+  \path[fill=white, draw=black, line width=0.435pt] (1001,593) rectangle (1267,690);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{6.29}{7.29}\selectfont}] at (1014,617) {Leaflet renderer};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (1014,639) {MovementEngine for markers};
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (1014,660) {CARTO tiles / OSM fallback};
+  \path[fill=white, draw=black, line width=0.348pt] (1239,604) rectangle (1254,619);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,607) rectangle (1242,610);
+  \path[fill=white, draw=black, line width=0.29pt] (1236,613) rectangle (1242,616);
+  \draw[flow] (966,640) -- (1001,640);
+  \draw[flow] (988,458) -- (988,540);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{5.92}{6.92}\selectfont}] at (1002,504) {REST / Socket.IO};
+  \draw[flow] (187,540) -- (187,506) -- (735,506) -- (735,458);
+  \node[anchor=base, font={\rmfamily\bfseries\fontsize{5.55}{6.55}\selectfont}] at (306,497) {HTTPS feed and static import};
+  \draw[flow] (473,540) -- (473,529) -- (858,529) -- (858,458);
+  \node[anchor=base, font={\rmfamily\bfseries\fontsize{5.55}{6.55}\selectfont}] at (641,522) {Identity provider flow};
+  \draw[line width=.55pt] (32,780) -- (67,780);
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (78,785) {Service / HTTP link};
+  \draw[line width=.55pt, proposed] (260,780) -- (295,780);
+  \node[anchor=base west, font={\rmfamily\fontsize{5.92}{6.92}\selectfont}] at (306,785) {Telemetry / adapter link};
+\end{tikzpicture}

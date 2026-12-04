@@ -1,0 +1,312 @@
+{
+  "fps": 24,
+  "total_duration_sec": 497,
+  "layout": {
+    "width": 1920,
+    "height": 1080,
+    "motion_width": 1152,
+    "speaker_width": 768
+  },
+  "scenes": [
+    {
+      "id": "scene_01",
+      "number": 1,
+      "title": "Project & Team Details",
+      "start_sec": 0,
+      "duration_sec": 12,
+      "speaker": "Manthan Jain",
+      "speaker_role": "Backend/ETA architecture and Delhi OTD integration",
+      "roll_no": "102353005",
+      "is_placeholder": false,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 12,
+          "visual_cue": "Hold the full title, BusFlow, cover-order roster, roll numbers, group, CSED and institute for the full 12 seconds. Bring up a fine route trace behind the text and hold two labeled mentor photo slots beside the TIET mark.",
+          "narration_cue": "We are BusFlow, group C P G twenty twenty-six fifty. On the left is our capstone, the Smart Bus Monitoring and Camera-Based Occupancy Intelligence System from Thapar Institute.",
+          "lower_third_tag": "Manthan Jain | 102353005 | Credits"
+        }
+      ]
+    },
+    {
+      "id": "scene_02",
+      "number": 2,
+      "title": "Problem Definition",
+      "start_sec": 12,
+      "duration_sec": 75,
+      "speaker": "Manthan Jain",
+      "speaker_role": "Backend/ETA architecture and Delhi OTD integration",
+      "roll_no": "102353005",
+      "is_placeholder": false,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 25,
+          "visual_cue": "Open on an illustrated Indian bus stop. A rider checks a timetable, watches a bus marker take a fork and sees a crowded bus silhouette. Highlight the rider’s stop ring.",
+          "narration_cue": "You reach your bus stop just as two buses turn the corner. Is either one yours? And if the right bus is already packed, do you board or wait? On the left, the timetable gives you a planned time and the map gives you a moving dot. You still need an arrival for your stop and an idea of crowding.",
+          "lower_third_tag": "Manthan Jain | 102353005 | At the stop"
+        },
+        {
+          "start_offset_sec": 25,
+          "duration_sec": 25,
+          "visual_cue": "Animate two departures with equal spacing, then lengthen the first bus’s stop dwell as the following bus closes the gap. Freeze with a bracket showing compressed headway. Label the route as illustrative.",
+          "narration_cue": "Watch the two buses on the left. Mixed traffic stretches the time between stops, and a busy stop holds the first bus while the next one catches up. The gap between buses is the headway. When they bunch, the next gap can grow. For riders making a connection, that uncertainty changes when they leave and whether they can board.",
+          "lower_third_tag": "Manthan Jain | 102353005 | Headway bunching"
+        },
+        {
+          "start_offset_sec": 50,
+          "duration_sec": 25,
+          "visual_cue": "Let a single route marker branch into Passenger, Driver and Authority cards. Reveal stop arrival and crowding, count correction, and fleet spacing and update age on the three cards.",
+          "narration_cue": "On the left are the three roles. Daily urban commuters in India need a stop specific arrival and a recent onboard count. Drivers need a count they can check when a rush hides individual crossings. Transit authorities need to see whether two buses are closing up and how recently each position was observed. BusFlow brings those decisions together.",
+          "lower_third_tag": "Manthan Jain | 102353005 | Three decisions"
+        }
+      ]
+    },
+    {
+      "id": "scene_03",
+      "number": 3,
+      "title": "Challenges",
+      "start_sec": 87,
+      "duration_sec": 60,
+      "speaker": "Yash Agarwal",
+      "speaker_role": "Edge computer vision and density research",
+      "roll_no": "102306045",
+      "is_placeholder": false,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 15,
+          "visual_cue": "Use an illustrated or consented overhead doorway. Cycle a dupatta and headscarf, an adult carrying a toddler, a backpack and shoulder bag, a sunlit threshold, dim evening lighting and a sudden boarding surge.",
+          "narration_cue": "On the left, a boarding surge brings dupattas, headscarves, backpacks and shoulder bags into the same doorway. Someone is carrying a toddler. Harsh sunlight washes out the threshold, and dim evening light hides head outlines.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | Doorway conditions"
+        },
+        {
+          "start_offset_sec": 15,
+          "duration_sec": 15,
+          "visual_cue": "Magnify the frame-250 bag-as-head annotation and reveal the corrected covered-head position and bag hard negative. Then connect shared source-video groups across train and test.",
+          "narration_cue": "Here is frame two hundred fifty. The annotation confused a bag with a head in a red dupatta. We corrected the label and kept the bag as a negative. Source videos appeared across dataset splits.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | Frame 250 and split audit"
+        },
+        {
+          "start_offset_sec": 30,
+          "duration_sec": 15,
+          "visual_cue": "Show a fix jumping between parallel streets between tall buildings, interrupted 4G arrivals, and ARM64, aarch64, CPython 3.13 and cp313 ABI chips locking together.",
+          "narration_cue": "Watch the dot jump. Reflected satellite signals cause urban canyon GPS jitter, and intermittent four G delays reports. Our offline wheels had to match the Pi’s sixty-four bit architecture and Python ABI.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | GNSS, 4G and ARM64"
+        },
+        {
+          "start_offset_sec": 45,
+          "duration_sec": 15,
+          "visual_cue": "Show inspected UI literals 25% and 25/50, then label 25 people at capacity 50 as 50%. Pair approximate OTD stop times with a missing shapes.txt icon labeled principal static-file list.",
+          "narration_cue": "On the left, occupancy appeared as twenty-five percent for riders and twenty-five out of fifty for staff. Delhi’s O T D documents approximate stop times and omits the shape file from its static file list.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | Units and Delhi OTD"
+        }
+      ]
+    },
+    {
+      "id": "scene_04",
+      "number": 4,
+      "title": "Proposed Solution",
+      "start_sec": 147,
+      "duration_sec": 105,
+      "speaker": "Yash Agarwal",
+      "speaker_role": "Edge computer vision and density research",
+      "roll_no": "102306045",
+      "is_placeholder": false,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 25,
+          "visual_cue": "Reveal four layers in place, then zoom within the left pane to a calibrated gate with exterior, strip and interior. Animate strongest boxes, matching weaker boxes, two destination observations, IN and OUT arrows, and a U-turn that cancels.",
+          "narration_cue": "On the left are the four layers: doorway vision, position acquisition, central processing and the portals. The overhead camera feeds a head only YOLO version eight nano model exported to ONNX. ByteTrack style association links head boxes. A finite doorway state machine requires evidence of strip traversal and two observations on the destination side before counting a boarding or exit.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | Layer 1 · Doorway counter"
+        },
+        {
+          "start_offset_sec": 25,
+          "duration_sec": 25,
+          "visual_cue": "Build the Pi 4/5 rig with 5 V power and network, overhead CSI/USB camera and a USB/UART GNSS receiver. Split count-only MQTT (IN, OUT, occupancy) from gpsd UTC fixes and authorized Delhi OTD GTFS-Realtime plus static catalog. Label the upstream paths separately.",
+          "narration_cue": "On the left, the Pi takes five volt power, network and a C S I or U S B camera. GNSS uses U A R T or U S B through GPS D. The Pi publishes counts and deltas over M Q T T. Authorized Delhi GTFS Realtime supplies a position stream.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Layer 2 · Hardware and inputs"
+        },
+        {
+          "start_offset_sec": 50,
+          "duration_sec": 19,
+          "visual_cue": "Converge onboard GNSS and authorized Delhi vehicle positions into normalized, source-scoped fixes. Show NestJS with PostgreSQL and optional Redis. Project candidate segments in metric space, then resolve direction, continuity, route progress and speed through the time-domain filter.",
+          "narration_cue": "In the center of the left panel, the Nest J S design uses PostgreSQL for durable records and optional Redis for recent state. Metric map matching scores candidates along the directed route. A time domain Kalman filter updates progress and speed as fixes arrive.",
+          "lower_third_tag": "Manthan Jain | 102353005 | Layer 3 · Match and filter"
+        },
+        {
+          "start_offset_sec": 69,
+          "duration_sec": 18,
+          "visual_cue": "Draw remaining route metres × pace plus intermediate dwell. Show live, degraded live, schedule and unavailable. Connect the proposed MQTT-to-HTTP bridge to the versioned snapshot and show separate time stamps for position, ETA and occupancy.",
+          "narration_cue": "The spatial Kalman filter on the left estimates running pace across links. Add the remaining running time and expected intermediate dwell to forecast a stop arrival. The snapshot keeps independent timestamps for position, ETA and count, and labels the forecast’s source.",
+          "lower_third_tag": "Manthan Jain | 102353005 | Layer 3 · Dwell and ETA"
+        },
+        {
+          "start_offset_sec": 87,
+          "duration_sec": 18,
+          "visual_cue": "Reveal React 18 and Leaflet views fed from REST and Socket.IO. Show Passenger search and tracking, Driver count correction and emergency controls, and Authority fleet freshness. Use actual portal crops or redraw simplified cards with the displayed UI labels.",
+          "narration_cue": "On the left, React eighteen and Leaflet give each role its own view. Passengers search stops and track a bus. Drivers can reconcile the count and raise an alert. Authority staff see fleet positions with their update age and route context.",
+          "lower_third_tag": "Piyush Raj | 102303618 | Layer 4 · Role portals"
+        }
+      ]
+    },
+    {
+      "id": "scene_05",
+      "number": 5,
+      "title": "Workflow Diagram",
+      "start_sec": 252,
+      "duration_sec": 40,
+      "speaker": "Rohan Nijhawan",
+      "speaker_role": "Raspberry Pi ARM64 packaging and GNSS/MQTT",
+      "roll_no": "102303203",
+      "is_placeholder": false,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 10,
+          "visual_cue": "Begin the animated end-to-end diagram at the ZIP. Show aarch64, Python 3.13, SHA-256 and offline wheel install before Smoke test OK. Keep downstream nodes visible and dimmed.",
+          "narration_cue": "Follow the workflow from the left. On ARM sixty-four, setup checks the package hashes, installs from bundled wheels and runs the smoke test.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Verify and install"
+        },
+        {
+          "start_offset_sec": 10,
+          "duration_sec": 10,
+          "visual_cue": "Animate camera snapshot into calibrated gate, then light camera self-test and gpsd health nodes. Highlight actual capture size, orientation, timed fix and count JSON.",
+          "narration_cue": "Check camera mode and the doorway snapshot first. A GNSS check confirms a timed fix. The counter starts emitting JSON.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Launch and check"
+        },
+        {
+          "start_offset_sec": 20,
+          "duration_sec": 10,
+          "visual_cue": "Move a count packet and a GNSS fix along parallel paths, join at the bus/run snapshot, then flash REST and Socket.IO arrows across the three portals. Render the bridge and ETA design edges dashed.",
+          "narration_cue": "The diagram follows camera counts and position updates into the proposed shared snapshot. REST and Socket I O carry bus data to the portals.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Publish and join"
+        },
+        {
+          "start_offset_sec": 30,
+          "duration_sec": 10,
+          "visual_cue": "Show Ctrl+C, then a decision strip for camera mode/gate, GNSS fix age, broker/stdout and reference replay. End with JSON and event CSV tiles as the handoff to the demo.",
+          "narration_cue": "Stop with Control C. Check capture geometry or connectivity, then replay the calibrated reference clip and inspect the event log and count totals.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Stop and replay"
+        }
+      ]
+    },
+    {
+      "id": "scene_06",
+      "number": 6,
+      "title": "Live Demo",
+      "start_sec": 292,
+      "duration_sec": 105,
+      "speaker": "Rohan Nijhawan",
+      "speaker_role": "Raspberry Pi ARM64 packaging and GNSS/MQTT",
+      "roll_no": "102303203",
+      "is_placeholder": true,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 30,
+          "visual_cue": "Drop-in footage. Rig first, then gpsd or terminal, then the calibrated doorway HUD and a confirmed crossing. Caption the actual source and distinguish a live camera run from reference replay.",
+          "narration_cue": "On the left you can see the Raspberry Pi, its overhead camera and the separate GNSS receiver. The camera looks down at the door and the receiver supplies a timed position fix. Watch the gate and head boxes in the review window. Once a crossing is confirmed, the HUD updates. The terminal shows the interval and running counts that the edge process can publish.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Pi and doorway counter"
+        },
+        {
+          "start_offset_sec": 30,
+          "duration_sec": 25,
+          "visual_cue": "Drop-in footage. Select both stop suggestions, run the search, open the bus card and hold the map, Next Stop, ETA and Occupancy fields.",
+          "narration_cue": "On the left, I select a source stop and a destination from the suggestions, then run the search. Opening a bus card takes us to its tracking map. Below the marker are the next stop, ETA and occupancy fields. When an arrival estimate is unavailable, it can show N A. That makes the availability of the estimate visible.",
+          "lower_third_tag": "Piyush Raj | 102303618 | Passenger stop search and tracking"
+        },
+        {
+          "start_offset_sec": 55,
+          "duration_sec": 25,
+          "visual_cue": "Drop-in footage. Select a demo bus, record Add and Remove, then show Emergency Alert and its sandbox result or visible control with a walkthrough label.",
+          "narration_cue": "On the left, the Driver selects a bus and opens Passenger Count. Add records one boarding and Remove records one alighting. The dashboard uses those controls for a manual correction. Below them, Emergency Alert can open a dialler and submit an alert for the bus. For this demonstration, the alert is confined to a test setup with outbound calling disabled.",
+          "lower_third_tag": "Piyush Raj | 102303618 | Driver count correction and emergency"
+        },
+        {
+          "start_offset_sec": 80,
+          "duration_sec": 25,
+          "visual_cue": "Drop-in footage. Click Live Map, choose a Fleet route, open a bus marker and show the OTD updated line and stale position treatment. Show Alerts for the sandbox entry only if the test action returned successfully.",
+          "narration_cue": "On the left, the Authority view opens the fleet map. I filter by route, then select a marker to show the bus and its last position update. The map labels the position source as O T D and flags stale observations. Notice the option to hide last known positions. A connected dashboard can contain an older fix for a bus.",
+          "lower_third_tag": "Piyush Raj | 102303618 | Authority fleet map and freshness"
+        }
+      ]
+    },
+    {
+      "id": "scene_07",
+      "number": 7,
+      "title": "Results & Outcomes",
+      "start_sec": 397,
+      "duration_sec": 60,
+      "speaker": "Yash Agarwal",
+      "speaker_role": "Edge computer vision and density research",
+      "roll_no": "102306045",
+      "is_placeholder": false,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 13,
+          "visual_cue": "Reveal 83/83 and 4.67 s, then show aligned PyTorch and ONNX forward event ticks. Add a distinct reversed control strip showing cached parity on both backends. Label same reference trajectories.",
+          "narration_cue": "On the left, eighty-three tests passed. PyTorch and ONNX agreed on all six forward boardings. With their saved detections reversed, both counted all six exits on the same reference trajectories.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | Automated tests and crossing parity"
+        },
+        {
+          "start_offset_sec": 13,
+          "duration_sec": 15,
+          "visual_cue": "Use separate zero-based groups for Public 640 px v6 precision 0.7878, recall 0.7064 and mAP50 0.7665, and SCUT-HEAD Part B 416 px v6 0.5729 vs v7 0.7874 mAP50. Hold all digits for the full beat.",
+          "narration_cue": "On the left are precision, recall and mean average precision for v six on the public split. V seven scored higher on S C U T Head Part B. Reference crossing evidence guided release selection.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | Detector benchmarks"
+        },
+        {
+          "start_offset_sec": 28,
+          "duration_sec": 11,
+          "visual_cue": "Show literature comparison anchors Chennai spatial Kalman field evaluation and Delhi Route 1 masked CNN study. Label structural comparison and show compact counts versus continuous video uplink, with no savings figure.",
+          "narration_cue": "Here, the Chennai and Delhi studies frame our structural ETA comparison. Onboard counting keeps images local and reduces uplink demand versus video streaming.",
+          "lower_third_tag": "Yash Agarwal | 102306045 | ETA evidence and count telemetry"
+        },
+        {
+          "start_offset_sec": 39,
+          "duration_sec": 11,
+          "visual_cue": "Label Windows i7-12700H ONNX Runtime CPU with 10.71 processing FPS and 9.22 end-to-end FPS. Add 36/36 SHA-256 ARM64 bundle check. Keep the host label attached to both figures.",
+          "narration_cue": "On Windows, ONNX processed ten point seven one frames per second and delivered nine point two two end to end. All thirty-six bundle hashes matched.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Host FPS and release verification"
+        },
+        {
+          "start_offset_sec": 50,
+          "duration_sec": 10,
+          "visual_cue": "Show Vite build 8.31 s and JS 272.62 kB gzip, then light the three portal icons. Label frontend build verification.",
+          "narration_cue": "Vite built all three portals in eight point three one seconds. On the left is the gzip size for the production JavaScript bundle.",
+          "lower_third_tag": "Piyush Raj | 102303618 | Frontend production build"
+        }
+      ]
+    },
+    {
+      "id": "scene_08",
+      "number": 8,
+      "title": "Conclusion",
+      "start_sec": 457,
+      "duration_sec": 40,
+      "speaker": "Rohan Nijhawan",
+      "speaker_role": "Raspberry Pi ARM64 packaging and GNSS/MQTT",
+      "roll_no": "102303203",
+      "is_placeholder": false,
+      "beats": [
+        {
+          "start_offset_sec": 0,
+          "duration_sec": 18,
+          "visual_cue": "Rejoin doorway count, timed fix and stop prediction into one conceptual bus snapshot. Move to synchronized multi-door fusion, hardware NPU and TensorRT acceleration cards with a Future work label.",
+          "narration_cue": "On the left is the prototype we can build on: a doorway count, timed position and stop forecast with a visible source. The next hardware steps are synchronized multi door fusion and benchmarking Tensor R T and dedicated neural accelerators under power limits.",
+          "lower_third_tag": "Rohan Nijhawan | 102303203 | Takeaways and onboard research"
+        },
+        {
+          "start_offset_sec": 18,
+          "duration_sec": 22,
+          "visual_cue": "Reveal ConvLSTM and graph neural network ETA, demand-informed dispatch and corridor emissions impact assessment. Transition to a credit slate with both mentors, Dr. Neeraj Kumar and CSED TIET, Patiala. Hold through the final picture.",
+          "narration_cue": "Future work on the left includes convolutional recurrent and graph neural networks for ETA, demand forecasts for dispatch, and measuring emissions across transit corridors on field runs. We thank Doctor Sumit Kumar Aggarwal, Doctor Jyoti Maggu, Doctor Neeraj Kumar, and the Computer Science and Engineering Department at Thapar Institute in Patiala.",
+          "lower_third_tag": "Piyush Raj | 102303618 | Research and acknowledgements"
+        }
+      ]
+    }
+  ]
+}

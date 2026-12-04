@@ -1,0 +1,105 @@
+\begin{tikzpicture}[
+    line width=.4pt, rounded corners=0pt,
+    planbar/.style={fill=black!28},
+    donebar/.style={fill={rgb,255:red,0;green,168;blue,78}}
+  ]
+  % Column geometry: total width = 20.20
+  % x=0..0.90: Sr No | x=0.90..6.30: Activity | x=6.30..7.50: Type | x=7.50..20.50: 10 months @ 1.30
+  \def\wSr{0.90}
+  \def\wAct{6.30}
+  \def\wType{7.50}
+  \def\mStart{7.50}
+  \def\mW{1.30}
+  \def\wTot{20.50}
+  \def\hHead{0.58}
+  \def\hSub{0.38}
+
+  % Header fill
+  \fill[black!10] (0,0) rectangle (\wTot,-\hHead);
+
+  % Alternating subtle row tint for even tasks
+  \foreach \r in {2,4,6,8,10,12} {
+    \pgfmathsetmacro{\yTop}{-\hHead - (\r-1)*2*\hSub}
+    \pgfmathsetmacro{\yBot}{-\hHead - \r*2*\hSub}
+    \fill[black!3] (0,\yTop) rectangle (\wTot,\yBot);
+  }
+
+  % Plan & Actual fills per (row 1..12, col 0..9) matching uploaded sprint tracker
+  \foreach \r/\c in {
+    1/0, 1/2, 1/4,
+    2/0, 2/1,
+    3/1, 3/2, 3/4, 3/5,
+    4/1, 4/3, 4/4,
+    5/2, 5/3, 5/5, 5/6,
+    6/2, 6/4, 6/5,
+    7/3, 7/5,
+    8/3, 8/5,
+    9/4, 9/6, 9/7,
+    10/0, 10/1, 10/2, 10/3, 10/4, 10/5, 10/6, 10/7, 10/8, 10/9,
+    11/5, 11/7, 11/8,
+    12/7, 12/8, 12/9
+  } {
+    \pgfmathsetmacro{\xL}{\mStart + \c*\mW}
+    \pgfmathsetmacro{\yPlanTop}{-\hHead - (\r-1)*2*\hSub}
+    \pgfmathsetmacro{\yActTop}{-\hHead - (\r-1)*2*\hSub - \hSub}
+    \fill[planbar] (\xL,\yPlanTop) rectangle ++(\mW,-\hSub);
+    \fill[donebar] (\xL,\yActTop) rectangle ++(\mW,-\hSub);
+    \node[text=white, font=\fontsize{7.5}{8.5}\selectfont\bfseries] at ({\xL+0.5*\mW},{\yActTop-0.5*\hSub}) {Completed};
+  }
+
+  % Grid lines (horizontal & vertical)
+  \draw[black!60] (0,-\hHead) -- (\wTot,-\hHead);
+  \foreach \r in {1,...,12} {
+    \pgfmathsetmacro{\yMid}{-\hHead - (\r-1)*2*\hSub - \hSub}
+    \pgfmathsetmacro{\yEnd}{-\hHead - \r*2*\hSub}
+    % Faint divider between Plan and Actual subrows (skipping Sr No & Activity merged look cleanly)
+    \draw[black!22] (\wAct,\yMid) -- (\wTot,\yMid);
+    \draw[black!45] (0,\yEnd) -- (\wTot,\yEnd);
+  }
+  \draw[black!45] (\wSr,0) -- (\wSr,{-\hHead - 24*\hSub});
+  \draw[black!45] (\wAct,0) -- (\wAct,{-\hHead - 24*\hSub});
+  \draw[black!45] (\wType,0) -- (\wType,{-\hHead - 24*\hSub});
+  \foreach \c in {1,...,9} {
+    \draw[black!30] ({\mStart+\c*\mW},0) -- ({\mStart+\c*\mW},{-\hHead - 24*\hSub});
+  }
+  \draw[black!75, line width=0.6pt] (0,0) rectangle (\wTot,{-\hHead - 24*\hSub});
+
+  % Column headers
+  \node[font=\fontsize{8.5}{9.5}\selectfont\bfseries] at ({0.5*\wSr},{-0.5*\hHead}) {Sr No};
+  \node[font=\fontsize{8.5}{9.5}\selectfont\bfseries] at ({0.5*(\wSr+\wAct)},{-0.5*\hHead}) {Activity};
+  \node[font=\fontsize{8.5}{9.5}\selectfont\bfseries] at ({0.5*(\wAct+\wType)},{-0.5*\hHead}) {Type};
+  \foreach \m [count=\c from 0] in {March,April,May,June,July,August,September,October,November,December} {
+    \node[font=\fontsize{8}{9}\selectfont\bfseries] at ({\mStart+(\c+0.5)*\mW},{-0.5*\hHead}) {\m};
+  }
+
+  % Activity labels & Plan/Actual tags
+  \foreach \r/\act in {
+    1/{Requirement Refinement (Iterative)},
+    2/{Dataset Collection},
+    3/{Model Training \& Retraining},
+    4/{ETA Logic Development \& Improvement},
+    5/{Frontend UI Development (Iterative)},
+    6/{Backend API Development},
+    7/{GPS Integration},
+    8/{Camera Integration},
+    9/{System Integration (All Modules)},
+    10/{Testing (Continuous in Every Sprint)},
+    11/{Performance Optimization},
+    12/{Documentation \& Deployment}
+  } {
+    \pgfmathsetmacro{\yCenter}{-\hHead - (\r-0.5)*2*\hSub}
+    \pgfmathsetmacro{\yPlan}{-\hHead - (\r-1)*2*\hSub - 0.5*\hSub}
+    \pgfmathsetmacro{\yAct}{-\hHead - (\r-1)*2*\hSub - 1.5*\hSub}
+    \node[font=\fontsize{8.5}{9.5}\selectfont] at ({0.5*\wSr},\yCenter) {\r};
+    \node[font=\fontsize{8.5}{9.5}\selectfont] at ({0.5*(\wSr+\wAct)},\yCenter) {\act};
+    \node[font=\fontsize{8}{9}\selectfont] at ({0.5*(\wAct+\wType)},\yPlan) {Plan};
+    \node[font=\fontsize{8}{9}\selectfont] at ({0.5*(\wAct+\wType)},\yAct) {Actual};
+  }
+
+  % Compact legend below chart
+  \pgfmathsetmacro{\yLeg}{-\hHead - 24*\hSub - 0.42}
+  \fill[planbar] (0.2,\yLeg+0.14) rectangle ++(0.65,-0.28);
+  \node[anchor=west, font=\fontsize{8}{9}\selectfont] at (0.95,\yLeg) {Planned sprint window};
+  \fill[donebar] (5.0,\yLeg+0.14) rectangle ++(0.65,-0.28);
+  \node[anchor=west, font=\fontsize{8}{9}\selectfont] at (5.75,\yLeg) {Completed in sprint execution (Actual)};
+\end{tikzpicture}

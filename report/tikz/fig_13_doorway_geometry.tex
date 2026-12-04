@@ -1,0 +1,50 @@
+\begin{tikzpicture}[
+  x=1cm, y=-1cm,
+  every node/.style={inner sep=0pt, outer sep=0pt, text=black, font=\rmfamily},
+  heading/.style={anchor=north west, font=\rmfamily\bfseries\fontsize{9}{10}\selectfont},
+  detail/.style={anchor=north west, font=\rmfamily\fontsize{7.5}{9}\selectfont},
+  label/.style={anchor=west, font=\rmfamily\fontsize{7}{8}\selectfont},
+  track/.style={line width=.85pt, line cap=round, line join=round},
+  observation/.style={circle, fill=black, draw=white, line width=.35pt, minimum size=3.5pt}
+]
+  \node[anchor=north west, inner sep=0pt] at (0,0)
+    {\includegraphics[width=10.2cm]{figures/fig_13_camera_frame_clean.png}};
+
+  \node[heading] at (10.55,0) {Two-frame confirmation};
+  \node[detail] at (10.55,.38) {Track 27 enters after two observed B frames.};
+  \node[heading] at (10.55,2.98) {U-turn hesitation cancellation};
+  \node[detail] at (10.55,3.36) {The track returns to A before a second B frame.};
+
+  % Both schematics use the same orientation and gate boundaries.
+  \foreach \panelTop in {.72,3.70} {
+    \begin{scope}[shift={(10.55,\panelTop)}]
+      \fill[white] (0,0) rectangle (6,2.03);
+      \fill[black!9] (0,.72) rectangle (6,1.33);
+      \draw[densely dashed, line width=.4pt] (0,1.03) -- (6,1.03);
+      \draw[line width=.45pt] (0,0) rectangle (6,2.03);
+      \node[label] at (.18,.38) {B \(\cdot\) interior};
+      \node[label] at (.18,.86) {Buffer};
+      \node[label] at (.18,1.66) {A \(\cdot\) exterior};
+    \end{scope}
+  }
+
+  \begin{scope}[shift={(10.55,.72)}]
+    \draw[track] (2.20,1.69) -- (2.56,1.03) -- (3.10,.55) -- (3.89,.25);
+    \foreach \point in {(2.20,1.69),(2.56,1.03),(3.10,.55),(3.89,.25)}
+      \node[observation] at \point {};
+    \node[label] at (2.39,1.69) {Origin};
+    \node[label] at (3.27,.58) {420 \(\cdot\) first B};
+    \node[label] at (4.06,.25) {\textbf{421 \(\cdot\) IN}};
+  \end{scope}
+
+  \begin{scope}[shift={(10.55,3.70)}]
+    \draw[track, dash pattern=on 3pt off 2pt]
+      (1.98,1.75) .. controls (2.26,1.18) and (2.50,.54) .. (3.02,.50)
+      .. controls (3.69,.40) and (4.07,1.07) .. (4.34,1.66);
+    \node[observation] at (1.98,1.75) {};
+    \node[observation] at (3.02,.50) {};
+    \draw[track] (4.28,1.60) -- (4.40,1.72) (4.28,1.72) -- (4.40,1.60);
+    \node[label] at (3.31,.28) {First B};
+    \node[label] at (4.51,1.66) {\textbf{Cancel}};
+  \end{scope}
+\end{tikzpicture}

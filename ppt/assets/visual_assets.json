@@ -1,0 +1,504 @@
+{
+  "path_base": "S:\\Bus_new",
+  "inspection": "Pillow decoded every PNG and measured native dimensions. Clarity notes are visual observations at slide-oriented viewing sizes.",
+  "crop_box_convention": "Pillow left, upper, right, lower coordinates. Right and lower are exclusive. Screenshot crops remove surrounding composite headings, padding and borders with no resampling.",
+  "originals": [
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_01_gantt_wbs.png",
+      "relative_path": "report/figures/fig_01_gantt_wbs.png",
+      "title": "Project schedule and work packages",
+      "width_px": 2528,
+      "height_px": 1639,
+      "aspect_ratio": 1.5424039048200122,
+      "exact_aspect_ratio": "2528/1639",
+      "png_mode": "RGB",
+      "visual_clarity": "Crisp schedule grid; small work-package text.",
+      "suggested_slides": [
+        15
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_02_system_architecture.png",
+      "relative_path": "report/figures/fig_02_system_architecture.png",
+      "title": "Four-layer system architecture",
+      "width_px": 2508,
+      "height_px": 1949,
+      "aspect_ratio": 1.2868137506413546,
+      "exact_aspect_ratio": "2508/1949",
+      "png_mode": "RGB",
+      "visual_clarity": "Crisp blocks and arrows; use large for connector labels.",
+      "suggested_slides": [
+        8
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_03_use_case_diagram.png",
+      "relative_path": "report/figures/fig_03_use_case_diagram.png",
+      "title": "BusFlow use-case diagram",
+      "width_px": 2488,
+      "height_px": 1525,
+      "aspect_ratio": 1.6314754098360655,
+      "exact_aspect_ratio": "2488/1525",
+      "png_mode": "RGB",
+      "visual_clarity": "Crisp role and use-case labels; small connector labels.",
+      "suggested_slides": [
+        4,
+        8
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_04_class_diagram.png",
+      "relative_path": "report/figures/fig_04_class_diagram.png",
+      "title": "Domain model and contracts",
+      "width_px": 2548,
+      "height_px": 2465,
+      "aspect_ratio": 1.0336713995943205,
+      "exact_aspect_ratio": "2548/2465",
+      "png_mode": "RGB",
+      "visual_clarity": "Sharp but dense; enlarge selected entity groups.",
+      "suggested_slides": [
+        13
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_05_seq_tracking_eta.png",
+      "relative_path": "report/figures/fig_05_seq_tracking_eta.png",
+      "title": "Live tracking and ETA sequence",
+      "width_px": 3068,
+      "height_px": 1975,
+      "aspect_ratio": 1.5534177215189873,
+      "exact_aspect_ratio": "3068/1975",
+      "png_mode": "RGB",
+      "visual_clarity": "Crisp line work; sequence annotations are small.",
+      "suggested_slides": [
+        12
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_06_seq_occupancy_edge.png",
+      "relative_path": "report/figures/fig_06_seq_occupancy_edge.png",
+      "title": "Onboard occupancy sequence",
+      "width_px": 2788,
+      "height_px": 1819,
+      "aspect_ratio": 1.5327102803738317,
+      "exact_aspect_ratio": "164/107",
+      "png_mode": "RGB",
+      "visual_clarity": "Crisp lifelines; labels benefit from near-full-slide width.",
+      "suggested_slides": [
+        11
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_07_act_passenger_journey.png",
+      "relative_path": "report/figures/fig_07_act_passenger_journey.png",
+      "title": "Passenger journey activity",
+      "width_px": 2448,
+      "height_px": 2061,
+      "aspect_ratio": 1.1877729257641922,
+      "exact_aspect_ratio": "272/229",
+      "png_mode": "RGB",
+      "visual_clarity": "Clean swimlanes; annotations need large placement.",
+      "suggested_slides": [
+        8,
+        10
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_08_act_occupancy_processing.png",
+      "relative_path": "report/figures/fig_08_act_occupancy_processing.png",
+      "title": "Edge occupancy activity",
+      "width_px": 2508,
+      "height_px": 2121,
+      "aspect_ratio": 1.1824611032531824,
+      "exact_aspect_ratio": "836/707",
+      "png_mode": "RGB",
+      "visual_clarity": "Clear swimlanes; decision labels need large placement.",
+      "suggested_slides": [
+        11
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_09_state_trip_and_gate.png",
+      "relative_path": "report/figures/fig_09_state_trip_and_gate.png",
+      "title": "Trip, ETA and doorway states",
+      "width_px": 2508,
+      "height_px": 2083,
+      "aspect_ratio": 1.2040326452232357,
+      "exact_aspect_ratio": "2508/2083",
+      "png_mode": "RGB",
+      "visual_clarity": "Crisp diagram; lower gate panel can be enlarged.",
+      "suggested_slides": [
+        11,
+        12
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_10_ui_wireframes_all.png",
+      "relative_path": "report/figures/fig_10_ui_wireframes_all.png",
+      "title": "Passenger, Driver and Authority wireframes",
+      "width_px": 2508,
+      "height_px": 2903,
+      "aspect_ratio": 0.8639338615225629,
+      "exact_aspect_ratio": "2508/2903",
+      "png_mode": "RGB",
+      "visual_clarity": "Sharp portrait composite with fine UI labels; design wireframes.",
+      "suggested_slides": [
+        8
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_11_procedural_workflow.png",
+      "relative_path": "report/figures/fig_11_procedural_workflow.png",
+      "title": "Procedural workflow",
+      "width_px": 2488,
+      "height_px": 1997,
+      "aspect_ratio": 1.2458688032048073,
+      "exact_aspect_ratio": "2488/1997",
+      "png_mode": "RGB",
+      "visual_clarity": "Crisp workflow blocks; secondary notes are small.",
+      "suggested_slides": [
+        8,
+        12
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_12_deployment_diagram.png",
+      "relative_path": "report/figures/fig_12_deployment_diagram.png",
+      "title": "Component and deployment topology",
+      "width_px": 2588,
+      "height_px": 1965,
+      "aspect_ratio": 1.3170483460559796,
+      "exact_aspect_ratio": "2588/1965",
+      "png_mode": "RGB",
+      "visual_clarity": "Sharp blocks and connectors; emphasize device/server boundaries.",
+      "suggested_slides": [
+        13
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_13_camera_frame_clean.png",
+      "relative_path": "report/figures/fig_13_camera_frame_clean.png",
+      "title": "Annotated doorway camera frame",
+      "width_px": 2914,
+      "height_px": 1639,
+      "aspect_ratio": 1.7779133618059793,
+      "exact_aspect_ratio": "2914/1639",
+      "png_mode": "RGBA",
+      "visual_clarity": "Clear gate and side labels over busy source footage; filename says clean but geometry is annotated.",
+      "suggested_slides": [
+        10,
+        11
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_13_doorway_geometry_overlay.png",
+      "relative_path": "report/figures/fig_13_doorway_geometry_overlay.png",
+      "title": "Doorway geometry and confirmation composite",
+      "width_px": 4650,
+      "height_px": 2295,
+      "aspect_ratio": 2.026143790849673,
+      "exact_aspect_ratio": "310/153",
+      "png_mode": "RGBA",
+      "visual_clarity": "Clear camera panel and companion schematics; small supporting labels.",
+      "suggested_slides": [
+        10,
+        11
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_14_eta_map_matching_flow.png",
+      "relative_path": "report/figures/fig_14_eta_map_matching_flow.png",
+      "title": "Metric map matching and spatial Kalman flow",
+      "width_px": 2391,
+      "height_px": 3039,
+      "aspect_ratio": 0.786771964461994,
+      "exact_aspect_ratio": "797/1013",
+      "png_mode": "RGB",
+      "visual_clarity": "Sharp tall flowchart with dense labels; use large.",
+      "suggested_slides": [
+        12
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_15_detector_benchmarks.png",
+      "relative_path": "report/figures/fig_15_detector_benchmarks.png",
+      "title": "Held-out detector benchmarks and v7 validation",
+      "width_px": 4080,
+      "height_px": 2700,
+      "aspect_ratio": 1.511111111111111,
+      "exact_aspect_ratio": "68/45",
+      "png_mode": "RGBA",
+      "visual_clarity": "Sharp panels; fine metric labels when reduced.",
+      "suggested_slides": [
+        14
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_16_reference_count_timeline.png",
+      "relative_path": "report/figures/fig_16_reference_count_timeline.png",
+      "title": "Forward parity and reverse count timelines",
+      "width_px": 3840,
+      "height_px": 2490,
+      "aspect_ratio": 1.5421686746987953,
+      "exact_aspect_ratio": "128/83",
+      "png_mode": "RGBA",
+      "visual_clarity": "Sharp step traces; small annotations and separate replay clocks.",
+      "suggested_slides": [
+        14
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_17_density_validation_tradeoffs.png",
+      "relative_path": "report/figures/fig_17_density_validation_tradeoffs.png",
+      "title": "Density metrics and control matrix",
+      "width_px": 4140,
+      "height_px": 2580,
+      "aspect_ratio": 1.6046511627906976,
+      "exact_aspect_ratio": "69/43",
+      "png_mode": "RGBA",
+      "visual_clarity": "Crisp chart and table; dense labels need enlarged placement.",
+      "suggested_slides": [
+        14
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_18_transfer_and_fps_summary.png",
+      "relative_path": "report/figures/fig_18_transfer_and_fps_summary.png",
+      "title": "Published ETA literature and measured Windows FPS",
+      "width_px": 4080,
+      "height_px": 2730,
+      "aspect_ratio": 1.4945054945054945,
+      "exact_aspect_ratio": "136/91",
+      "png_mode": "RGBA",
+      "visual_clarity": "Sharp paired panels; show literature and Windows throughput with their labels.",
+      "suggested_slides": [
+        7,
+        14
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_19_prototype_vision_screenshots.png",
+      "relative_path": "report/figures/fig_19_prototype_vision_screenshots.png",
+      "title": "Vision prototype screenshot composite",
+      "width_px": 2058,
+      "height_px": 2697,
+      "aspect_ratio": 0.7630700778642937,
+      "exact_aspect_ratio": "686/899",
+      "png_mode": "RGB",
+      "visual_clarity": "Clear video overlays; tiny HUD text in the two-panel portrait composite.",
+      "suggested_slides": [
+        10,
+        11
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\figures\\fig_20_prototype_frontend_screenshots.png",
+      "relative_path": "report/figures/fig_20_prototype_frontend_screenshots.png",
+      "title": "Archived BusFlow portal screenshot composite",
+      "width_px": 2774,
+      "height_px": 1993,
+      "aspect_ratio": 1.3918715504264927,
+      "exact_aspect_ratio": "2774/1993",
+      "png_mode": "RGB",
+      "visual_clarity": "Clear overall layouts; fine, pale map and UI labels at composite scale.",
+      "suggested_slides": [
+        10
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\report\\tiet_logo.png",
+      "relative_path": "report/tiet_logo.png",
+      "title": "TIET logo and wordmark",
+      "width_px": 2218,
+      "height_px": 2030,
+      "aspect_ratio": 1.0926108374384236,
+      "exact_aspect_ratio": "1109/1015",
+      "png_mode": "RGBA",
+      "visual_clarity": "Clear red mark and wordmark; preserve proportions and leave space for small tagline.",
+      "suggested_slides": [
+        1
+      ]
+    }
+  ],
+  "crops": [
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_19a_rgb_tracking.png",
+      "relative_path": "ppt/assets/crops/fig_19a_rgb_tracking.png",
+      "title": "RGB head tracking and doorway HUD",
+      "width_px": 1920,
+      "height_px": 1080,
+      "aspect_ratio": 1.7777777777777777,
+      "exact_aspect_ratio": "16/9",
+      "png_mode": "RGB",
+      "visual_clarity": "Clear gate, boxes and trails. Small HUD and source camera text.",
+      "suggested_slides": [
+        10,
+        11
+      ],
+      "source_path": "S:\\Bus_new\\report\\figures\\fig_19_prototype_vision_screenshots.png",
+      "panel": "a",
+      "crop_box_px": [
+        69,
+        280,
+        1989,
+        1360
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_19b_density_overlay.png",
+      "relative_path": "ppt/assets/crops/fig_19b_density_overlay.png",
+      "title": "Head-density diagnostic overlay",
+      "width_px": 1920,
+      "height_px": 1080,
+      "aspect_ratio": 1.7777777777777777,
+      "exact_aspect_ratio": "16/9",
+      "png_mode": "RGB",
+      "visual_clarity": "Gate and arrow remain visible. Dark diagnostic overlay lowers contrast.",
+      "suggested_slides": [
+        10,
+        11
+      ],
+      "source_path": "S:\\Bus_new\\report\\figures\\fig_19_prototype_vision_screenshots.png",
+      "panel": "b",
+      "crop_box_px": [
+        69,
+        1548,
+        1989,
+        2628
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_20a_passenger_search.png",
+      "relative_path": "ppt/assets/crops/fig_20a_passenger_search.png",
+      "title": "Passenger stop search",
+      "width_px": 1280,
+      "height_px": 516,
+      "aspect_ratio": 2.4806201550387597,
+      "exact_aspect_ratio": "320/129",
+      "png_mode": "RGB",
+      "visual_clarity": "Clear search layout. Bus-row text is small and pale.",
+      "suggested_slides": [
+        10
+      ],
+      "source_path": "S:\\Bus_new\\report\\figures\\fig_20_prototype_frontend_screenshots.png",
+      "panel": "a",
+      "crop_box_px": [
+        69,
+        386,
+        1349,
+        902
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_20b_passenger_tracking.png",
+      "relative_path": "ppt/assets/crops/fig_20b_passenger_tracking.png",
+      "title": "Passenger tracking",
+      "width_px": 1280,
+      "height_px": 728,
+      "aspect_ratio": 1.7582417582417582,
+      "exact_aspect_ratio": "160/91",
+      "png_mode": "RGB",
+      "visual_clarity": "Route line and status cards are visible. ETA displays N/A; map text is small.",
+      "suggested_slides": [
+        10
+      ],
+      "source_path": "S:\\Bus_new\\report\\figures\\fig_20_prototype_frontend_screenshots.png",
+      "panel": "b",
+      "crop_box_px": [
+        1425,
+        280,
+        2705,
+        1008
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_20c_driver_dashboard.png",
+      "relative_path": "ppt/assets/crops/fig_20c_driver_dashboard.png",
+      "title": "Driver dashboard",
+      "width_px": 1280,
+      "height_px": 728,
+      "aspect_ratio": 1.7582417582417582,
+      "exact_aspect_ratio": "160/91",
+      "png_mode": "RGB",
+      "visual_clarity": "Map and action controls are visible. Remove is disabled at zero in this capture.",
+      "suggested_slides": [
+        10
+      ],
+      "source_path": "S:\\Bus_new\\report\\figures\\fig_20_prototype_frontend_screenshots.png",
+      "panel": "c",
+      "crop_box_px": [
+        69,
+        1196,
+        1349,
+        1924
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_20d_authority_fleet_map.png",
+      "relative_path": "ppt/assets/crops/fig_20d_authority_fleet_map.png",
+      "title": "Authority fleet map",
+      "width_px": 1280,
+      "height_px": 464,
+      "aspect_ratio": 2.7586206896551726,
+      "exact_aspect_ratio": "80/29",
+      "png_mode": "RGB",
+      "visual_clarity": "Fleet marker cluster is visible; individual map and filter labels are small.",
+      "suggested_slides": [
+        10
+      ],
+      "source_path": "S:\\Bus_new\\report\\figures\\fig_20_prototype_frontend_screenshots.png",
+      "panel": "d",
+      "crop_box_px": [
+        1425,
+        1328,
+        2705,
+        1792
+      ]
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_01_gantt_updated.png",
+      "relative_path": "ppt/assets/crops/fig_01_gantt_updated.png",
+      "title": "Updated 12-activity March-December Gantt chart (Report Figure 1)",
+      "width_px": 1889,
+      "height_px": 963,
+      "aspect_ratio": 1.9615784008307373,
+      "exact_aspect_ratio": "1889/963",
+      "png_mode": "RGB",
+      "visual_clarity": "300-DPI clean vector crop from final report main.pdf.",
+      "suggested_slides": [
+        15
+      ],
+      "source_path": "S:\\Bus_new\\report\\main.pdf"
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_02_arch_updated.png",
+      "relative_path": "ppt/assets/crops/fig_02_arch_updated.png",
+      "title": "Updated four-layer system architecture (Report Figure 2)",
+      "width_px": 1896,
+      "height_px": 1657,
+      "aspect_ratio": 1.144236572118286,
+      "exact_aspect_ratio": "1896/1657",
+      "png_mode": "RGB",
+      "visual_clarity": "300-DPI clean vector crop from final report main.pdf.",
+      "suggested_slides": [
+        8
+      ],
+      "source_path": "S:\\Bus_new\\report\\main.pdf"
+    },
+    {
+      "path": "S:\\Bus_new\\ppt\\assets\\crops\\fig_12_deploy_updated.png",
+      "relative_path": "ppt/assets/crops/fig_12_deploy_updated.png",
+      "title": "Updated component and deployment topology (Report Figure 14)",
+      "width_px": 1896,
+      "height_px": 1201,
+      "aspect_ratio": 1.578684429641965,
+      "exact_aspect_ratio": "1896/1201",
+      "png_mode": "RGB",
+      "visual_clarity": "300-DPI clean vector crop from final report main.pdf.",
+      "suggested_slides": [
+        13
+      ],
+      "source_path": "S:\\Bus_new\\report\\main.pdf"
+    }
+  ]
+}

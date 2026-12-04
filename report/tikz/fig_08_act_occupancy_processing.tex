@@ -1,0 +1,65 @@
+\begin{tikzpicture}[
+  x=1cm, y=-1cm, line width=.4pt,
+  every node/.style={font=\rmfamily\small, align=center},
+  action/.style={draw, rounded corners=2pt, fill=white, text width=3.45cm,
+    minimum width=3.55cm, minimum height=.68cm, inner sep=3.5pt, font=\rmfamily\footnotesize},
+  decision/.style={diamond, draw, fill=white, aspect=2.65, inner sep=1.2pt,
+    font=\rmfamily\scriptsize},
+  flow/.style={-{Latex[length=2mm,width=1.35mm]}},
+  guard/.style={fill=white, inner sep=1.5pt, font=\rmfamily\scriptsize},
+  initial/.style={circle, fill=black, inner sep=0pt, minimum size=2.6mm}
+]
+  \foreach \laneTitle [count=\i from 0] in {
+    {Camera \& preprocess},
+    {YOLOv8n \& ByteTrack},
+    {Spatial state machine\\\& density gate},
+    {Telemetry publisher}
+  } {
+    \draw[fill=black!4] (4.5*\i,0) rectangle (4.5*\i+4.5,14.60);
+    \draw[fill=black!8] (4.5*\i,0) rectangle (4.5*\i+4.5,.82);
+    \node[font=\rmfamily\bfseries\scriptsize] at (4.5*\i+2.25,.41) {\laneTitle};
+  }
+
+  \node[initial] (start) at (2.52,1.15) {};
+  \node[action] (capture) at (2.52,2.15) {Capture frame \& check\\calibrated geometry};
+  \node[action] (prepare) at (2.52,3.85) {Apply optional CLAHE /\\gamma and prepare input};
+  \node[action] (infer) at (6.75,3.85) {Infer and unproject\\YOLOv8n head boxes};
+  \node[action] (match) at (6.75,5.68) {Match high then low scores\\and maintain track IDs};
+  \node[action] (classify) at (11.25,5.68) {Classify observed centroid\\relative to finite gate};
+  \node[decision] (crossed) at (11.25,7.58) {Opposite side confirmed\\and gate traversed?};
+  \node[action] (propose) at (11.25,9.25) {Propose \texttt{IN} / \texttt{OUT} and\\re-arm on destination};
+  \node[decision] (accepted) at (11.25,10.72) {Gate off or density\\support sufficient?};
+  \node[action,text width=3.15cm,minimum width=3.25cm] (accumulate) at (15.75,10.72)
+    {Accumulate accepted\\deltas and update occupancy};
+  \node[decision,minimum width=2.85cm,minimum height=.92cm] (elapsed) at (15.75,12.25)
+    {$\geq 1$\,s elapsed?};
+  \node[action] (advance) at (2.52,12.62) {Advance to next frame};
+  \node[action,text width=3.15cm,minimum width=3.25cm] (publish) at (15.75,13.88)
+    {Publish \texttt{JSON} interval\\to stdout / MQTT};
+
+  \draw[flow] (start) -- (capture);
+  \draw[flow] (capture) -- (prepare);
+  \draw[flow] (prepare) -- (infer);
+  \draw[flow] (infer) -- (match);
+  \draw[flow] (match) -- (classify);
+  \draw[flow] (classify) -- (crossed);
+  \draw[flow] (crossed.south) -- node[guard,right,xshift=2pt] {Yes} (propose.north);
+  \draw[flow] (propose) -- (accepted);
+  \draw[flow] (crossed.east) -- node[guard,above,pos=.45] {No crossing}
+    (17.75,7.58) |- (elapsed.east);
+  \draw[flow] (accepted.east) -- node[guard,above,yshift=1pt] {Yes} (accumulate.west);
+  \draw[flow] (accumulate.south) -- (elapsed.north);
+  \coordinate (rejected entry) at ($(elapsed.west)!.50!(elapsed.north)$);
+  \draw[flow] (accepted.south) -- (11.25,11.68) -- node[guard,below,yshift=-.4pt]
+    {No \(\cdot\) rejected candidate} (rejected entry |- 11.25,11.68) -- (rejected entry);
+  \draw[flow] (elapsed.west) -- (13.70,12.25) -- (13.70,12.62) --
+    node[guard,above,pos=.25] {No \(\cdot\) keep interval open} (advance.east);
+  \draw[flow] (elapsed.south) -- node[guard,right] {Yes} (publish.north);
+  \draw[flow] (publish.west) -| (advance.south);
+  \draw[flow,dashed] (advance.west) -- (.26,12.62) --
+    node[guard,right,pos=.44] {Per-frame loop} (.26,2.15) -- (capture.west);
+
+  \node[anchor=north west,align=left,font=\rmfamily\scriptsize,inner sep=0pt]
+    at (0,14.80) {Occupancy $= \max(0,\mathrm{prior\ occupancy} + \mathrm{entered} - \mathrm{exited})$.
+    On shutdown the publisher flushes pending deltas.};
+\end{tikzpicture}

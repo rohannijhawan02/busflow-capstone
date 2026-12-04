@@ -1,0 +1,139 @@
+\clearpage
+\pghead{PROJECT METRICS}
+\begingroup
+\setlength{\emergencystretch}{2em}
+
+\sech{7.1 Challenges Faced}
+
+An early challenge in the January--December 2026 project period was deciding what to annotate. The source data mixed full-body and head boxes under one class. We rebuilt the training set around heads, corrected a bag mislabel, and widened the gate to recover edge passages. After removing exact duplicates, a split audit still found shared source-video groups. The audit showed why source-video groups matter when measuring transfer.
+
+\medskip
+For ARM64, we assembled a wheelhouse that installs offline on the Pi's operating system and Python version. We checked the ONNX package with a host smoke test and a comparison of crossing logs. The replay measured host throughput with the packaged model and doorway profile. On the frontend, a React peer-dependency mismatch required a compatibility install, and building from the resolved project path avoided a Rollup asset-path error.
+
+\medskip
+Passengers saw the occupancy field as a percentage while staff saw it as a count. The integration design gives camera MQTT deltas and Driver HTTP updates a common occupancy contract. For ETA, Delhi OTD documents approximate stop times and omits the optional GTFS shape file from its principal static-file list~\cite{otd_docs,gtfs_schedule}. The design uses approved route geometry where available and labels appropriate schedule fallbacks.
+
+\medskip
+\sech{7.2 Relevant Subjects}
+
+\textbf{Computer Vision and Deep Learning.} Head detection and track association supported crossing counts. Point-supervised density was tested for errors in crowded and empty regions~\cite{bayesian2019}.
+
+\smallskip
+\textbf{Embedded Systems and IoT.} Camera interfaces, ARM64 limits, onboard inference, GNSS acquisition, and MQTT telemetry drove the deployment design.
+
+\smallskip
+\textbf{Software Engineering.} We kept the doorway profile fixed when comparing PyTorch with ONNX. That let us check the two event logs frame by frame after packaging the model.
+
+\smallskip
+\textbf{Computer Networks.} MQTT carries edge updates, and HTTP and Socket.IO serve the frontend. Link loss and retries informed the ingest design.
+
+\smallskip
+\textbf{Operating Systems.} Linux and Python ABI compatibility determined which wheels could be bundled. Camera access and CPU thread settings informed the Pi profile.
+
+\smallskip
+\textbf{Database Management Systems.} The backend design specifies PostgreSQL for route, trip, and event records, with Redis as an option for recent state with expiry.
+
+\smallskip
+\textbf{Artificial Intelligence and Probability/Estimation.} Map matching constrains GNSS fixes to a route. A spatial Kalman filter updates running pace from observed traversals~\cite{kalman1960,achar2020}.
+
+\clearpage
+\sech{7.3 Interdisciplinary Knowledge Sharing}
+
+The COE and ECE work met at the camera and telemetry interfaces. Mounting and frame geometry defined the gate where vision could confirm an inward or outward crossing. The vision work supplied annotated frames and event traces, while the ARM64 work established the input resolution and package needed for replay. In the density experiments, summing predicted mass estimated visible heads. Its distribution around a track helped assess a possible crossing.
+
+\medskip
+Transit operations called for trip identity, stop order, and separate estimates for running time and dwell. For the GNSS-to-web interface these decisions became fields for observation time, next stop, and ETA source. The same exchange exposed the need to agree on how a passenger count becomes a capacity percentage across views.
+
+\medskip
+\sech{7.4 Peer Assessment Matrix}
+
+Table~\ref{tab:peer_assessment} records ratings on a scale from 1 to 5. The evaluation panel determines final grades. Rows identify evaluators and columns identify the members rated. The diagonal contains self-ratings.
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\refstepcounter{table}\label{tab:peer_assessment}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Peer ratings}
+\centering
+\fontsize{10}{12}\selectfont
+\textbf{TABLE~\ref{tab:peer_assessment}: Peer ratings}\par\smallskip
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|c|c|c|c|}
+\hline
+ & \multicolumn{4}{c|}{\textbf{Member being rated}}\\ \hline
+\textbf{Evaluator} & \textbf{S1} & \textbf{S2} & \textbf{S3} & \textbf{S4}\\ \hline
+S1: Yash Agarwal (102306045) & 4 & 5 & 5 & 4\\ \hline
+S2: Manthan Jain (102353005) & 5 & 4 & 4 & 5\\ \hline
+S3: Rohan Nijhawan (102303203) & 4 & 5 & 4 & 5\\ \hline
+S4: Piyush Raj (102303618) & 5 & 4 & 5 & 4\\ \hline
+\end{tabularx}
+\end{minipage}\par
+
+\medskip
+\sech{7.5 Role Playing and Work Schedule}
+
+Table~\ref{tab:team_roles} summarizes responsibilities and handoffs. Requirements and architecture ran from March to May, followed by module development and interface design from June to September. Detector validation took place in October, followed by ARM64 packaging in November. December brought together the host checks, frontend build, and ETA design for the final evaluation.
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\refstepcounter{table}\label{tab:team_roles}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Technical role assignments}
+\centering
+\fontsize{10}{12}\selectfont
+\textbf{TABLE~\ref{tab:team_roles}: Technical role assignments}\par\smallskip
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{.23\linewidth}|>{\raggedright\arraybackslash}p{.27\linewidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Member} & \textbf{Lead area} & \textbf{Responsibilities and handoff}\\ \hline
+Yash Agarwal\newline (102306045) & Edge computer vision and density research & Audit labels and compare models. Hand over the locked checkpoint, gate profile, and event reference.\\ \hline
+Rohan Nijhawan\newline (102303203) & Raspberry Pi ARM64 packaging and GNSS/MQTT & Maintain the offline release and camera checks. Define the device handoff for fixes and count deltas.\\ \hline
+Manthan Jain\newline (102353005) & Backend/ETA architecture and Delhi OTD integration & Coordinate the team and specify feed ingestion, route matching, and ETA states.\\ \hline
+Piyush Raj\newline (102303618) & BusFlow React/Leaflet frontend, testing, and documentation & Maintain the Passenger, Driver and Authority interfaces, verify the build and consolidate test and report evidence.\\ \hline
+\end{tabularx}
+\end{minipage}\par
+
+\savegeometry{capstoneMetricsOuter}
+\newgeometry{left=72pt,right=60pt,top=66pt,bottom=60pt}
+\noindent\begin{minipage}{\linewidth}
+\sech{7.6 Student Outcomes Description and Performance Indicators\\(A--K Mapping)}
+
+Table~\ref{tab:student_outcomes} maps the SO1--SO7 performance indicators for UCS794 Capstone Project to the team's work and its supporting evidence.
+
+\medskip
+\refstepcounter{table}\label{tab:student_outcomes}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}SO1--SO7 mapping for UCS794 Capstone Project}
+\centering
+\fontsize{10}{10.6}\selectfont
+\textbf{TABLE~\ref{tab:student_outcomes}: SO1--SO7 mapping for UCS794 Capstone Project}\par\smallskip
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{.055\linewidth}|>{\raggedright\arraybackslash}p{.42\linewidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\rowcolor{yellow!25}\textbf{SO} & \textbf{SO Description} & \textbf{Outcome}\\ \hline
+1.1 & Ability to identify and formulate problems related to computational domain & Formulated occupancy as completed directional crossings and ETA as stop arrival from noisy fixes.\\ \hline
+1.2 & Apply engineering, science, and mathematics body of knowledge to obtain analytical, numerical, and statistical solutions to solve engineering problems. & Used doorway geometry and point density to study crossings. Designed a Kalman update for segment pace.\\ \hline
+2.1 & Design computing system(s) to address needs in different problem domains and build prototypes, simulations, proof of concepts, wherever necessary, that meet design and implementation specifications. & Built the edge counter and BusFlow client and designed the route-constrained ETA pipeline.\\ \hline
+2.2 & Ability to analyze the economic trade-offs in computing systems. & Considered Pi CPU versus accelerator costs and count telemetry versus continuous video upload.\\ \hline
+3.1 & Prepare and present variety of documents such as project or laboratory reports according to computing standards and protocols. & Prepared a test plan, edge setup instructions, and GTFS-based and telemetry interface specifications.\\ \hline
+3.3 & Able to communicate effectively with peers in well organized and logical manner using adequate technical knowledge to solve computational domain problems and issues. & Used failure frames, event logs, and payload examples to explain missed crossings and inconsistent occupancy units.\\ \hline
+4.1 & Aware of ethical and professional responsibilities while designing and implementing computing solutions and innovations. & Kept raw images out of edge telemetry and specified a source and freshness for arrival estimates.\\ \hline
+4.3 & Evaluate computational engineering solutions considering environmental, societal, and economic contexts. & Assessed connectivity costs, crowding information for boarding, and evidence needed to quantify emissions.\\ \hline
+5.1 & Participate in the development and selection of ideas to meet established objective and goals. & Compared detectors and density vetoes on shared controls. Selected v6 as the deployment baseline.\\ \hline
+5.2 & Able to plan, share and execute task responsibilities to function effectively by creating collaborative and inclusive environment in a team. & Used shared recordings, package checks, and payload definitions for handoffs between components.\\ \hline
+6.1 & Ability to perform experimentations and further analyze the obtained results. & Ran forward, empty-input, and reversed controls and compared PyTorch and ONNX crossing logs.\\ \hline
+6.2 & Ability to analyze and interpret data, make necessary judgement(s) and draw conclusion(s). & Used source-video overlap and missed real exits to identify where the reference result has limited scope.\\ \hline
+7.1 & Able to explore and utilize resources to enhance self-learning. & Consulted GTFS and Delhi OTD documentation and worked through ONNX export and ARM64 wheel selection.\\ \hline
+\end{tabularx}
+\end{minipage}\par
+
+\medskip
+\sech{7.7 Brief Analytical Assessment}
+\nopagebreak
+
+All 83 edge tests passed. The reference replay showed PyTorch/ONNX crossing parity, and a host smoke test verified the model and runner from the offline Raspberry Pi ARM64 bundle. The Vite production build verified compilation of all three BusFlow portals.
+
+\medskip
+Structural verification covered GNSS and OTD ingestion, route matching, spatial Kalman arrival estimates, and telemetry interfaces. The design review traced position, ETA source, and occupancy freshness through the backend snapshot and its Passenger, Driver, and Authority consumers.
+\par
+\loadgeometry{capstoneMetricsOuter}
+\endgroup

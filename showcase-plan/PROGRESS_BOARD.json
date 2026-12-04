@@ -1,0 +1,220 @@
+{
+  "project": "BusFlow Capstone Showcase (CPG 2026-50)",
+  "updatedAt": "2026-12-04T10:29:00+05:30",
+  "routing": {
+    "lead": "Interim Codex / gpt-6.2-sol (high)",
+    "three_d": "personal / gpt-6.2-astra / Fast (high or xhigh)",
+    "ui": "codex-ws1 / gpt-6.2-sol / Fast (high)",
+    "qa": "codex-plus / gpt-6.2-sol / Standard (high)"
+  },
+  "presentationControls": {
+    "forward": "Right Arrow brings the current board forward. Press it again to return the board and continue.",
+    "back": "Left Arrow returns a focused board or goes to the previous slide.",
+    "verifiedSlides": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+  },
+  "parts": [
+    { "id": "step_0", "name": "Step 0 — Environment, Subagent & Repo Audit", "status": "DONE" },
+    { "id": "phase_0", "name": "Phase 0 — Core Engine, Boiling Shader, CameraRig, BusRig, PaperCutouts, Audio & HUD", "status": "DONE" },
+    { "id": "slide_01", "name": "Slide 1 — Title Slide (Fake-Out & Paper-Tear Breakthrough)", "status": "DONE" },
+    { "id": "slide_02", "name": "Slide 2 — Table of Contents (Unfolding Crayon Transit Map)", "status": "DONE" },
+    { "id": "slide_03", "name": "Slide 3 — Background of Project (Domino Effect of Blind Transit)", "status": "DONE" },
+    { "id": "slide_04", "name": "Slide 4 — Scope & Utility (Cyan Telemetry Awakening)", "status": "DONE" },
+    { "id": "slide_05", "name": "Slide 5 — Objectives (Four Origami Checkpoint Gates)", "status": "DONE" },
+    { "id": "slide_06", "name": "Slide 6 — Literature Survey Part 1 (Three Roadblocks at Stop 02)", "status": "DONE" },
+    {
+      "id": "slide_07",
+      "name": "Slide 7 — Literature Survey Part 2 (Blueprint Bridge & Gap Matrix)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=7",
+      "captures": "showcase-plan/previews/slide-07/",
+      "design": [
+        "The baseline bridge pairs a real bus traversal with one comparison matrix.",
+        "Separate cards offered more room for citations but would hide the comparison across approaches.",
+        "The selected static matrix keeps all five gaps visible and adds one evidence strip per arrow-key beat."
+      ],
+      "qa": "Chrome D3D11 at 1920x1080, 1280x720 and 1280x800. Six centered board states at about 82% width. Verified arrow sequencing, quick presses, Notes clearance, replay and both directions between Slides 6 and 7. Zero console errors, uncaught exceptions or WebGL warnings/errors. Observed 75/90/90 FPS on Intel Iris Xe."
+    },
+    {
+      "id": "slide_08",
+      "name": "Slide 8 — System Architecture (Living 3-Tier Paper Circuit)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=8",
+      "captures": "showcase-plan/previews/slide-08/",
+      "design": [
+        "The baseline three-pad circuit shows edge, core and portals at a glance.",
+        "Adding a fourth pad would give external services equal space but stretch the reading path and separate the data dependencies.",
+        "The selected external branch shows the fourth logical layer while retaining independent occupancy and location paths on the main circuit."
+      ],
+      "qa": "Chrome D3D11 at 1920x1080, 1280x720 and 1280x800. Four centered board states, keyboard and click tier selection, count trace and simulated JSON, outage, reset, GNSS replay, and the Slide 7 bridge handoff in both directions passed. Zero console errors, uncaught exceptions, or WebGL warnings/errors. Sampled 90 FPS at rest across all three sizes on Intel Iris Xe. Independent review verified 138 resources each disposed once. Fixed the tier-key board sequence and added the labeled packet callout."
+    },
+    {
+      "id": "slide_09",
+      "name": "Slide 9 — Techniques & Tools Used (Stencil X-Ray Loupe & Exploded Workbench)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=9",
+      "captures": "showcase-plan/previews/slide-09/",
+      "uiRouting": "Authorised fallback to codex-ws1 on GPT-6.2 Sol in Standard mode after codex-ws2 reported exhausted credits.",
+      "build": "Integrated the stencil workbench from b726e65 and the five-state architecture decision board from f006d63. Standalone Chromium verified stencil pixels and exact disposal of 124 workbench resources.",
+      "qa": "Independent review verified real stencil pixels, static text, constraint fit, and disposal of all 130 tracked resources. Fixed stale arrow queuing, folded-stack hit tests, coplanar slab edges, and the hinged quick-decision tag. Chrome D3D11 passed at 1920×1080, 1280×720 and 1280×800. All five decision boards, tier clicks and keys, pointer steering, X-ray, folding, reset, rapid arrows, and both Slide 8 handoffs passed. Zero console errors, uncaught exceptions, or WebGL warnings/errors. Sampled 90 FPS at all three sizes on Intel Iris Xe.",
+      "design": [
+        "The baseline stencil loupe reveals a second blueprint model in place while preserving the architecture circuit's physical layers.",
+        "Side-by-side material twins would make the comparison static and reduce space for reading the four engineering decisions.",
+        "Keep the true stencil and use filter dials to expose the documented temporal and spatial Kalman states, alongside explicit labels for the built edge and portals and specified core."
+      ],
+      "references": ["https://threejs.org/docs/pages/Material.html", "https://threejs.org/docs/pages/WebGLRenderer.html"]
+    },
+    {
+      "id": "slide_10",
+      "name": "Slide 10 — Most Relevant Snapshots (Crayon-to-Reality Darkroom Line)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=10",
+      "captures": "showcase-plan/previews/slide-10/",
+      "build": "Integrated the clothesline from 56e60df and ink-bleed prints from 8b7ae10. The H control opens the original deployment diagram from the report. A verified photograph of the actual Pi wiring and mounted-camera test results remain [TODO: VERIFY].",
+      "qa": "Independent review verified intact source PNGs, stable pixels, and disposal during pending image loads. Fixed the stationary cursor zoom anchor and return proportions. Chrome D3D11 passed all four focused photos and pencil overlays, physical and keyboard selection, 2.2× zoom and release, Pi reference toggle, development replay, reset, and both Slide 9 transitions at 1920×1080, 1280×720 and 1280×800. Zero console errors, uncaught exceptions, or WebGL warnings/errors. Sampled 73, 90 and 90 FPS on Intel Iris Xe.",
+      "design": [
+        "The baseline clothesline preserves the handoff from the workbench and lets the audience compare all four captures before inspecting one.",
+        "A stack of cards or a tabbed gallery would devote more room to a single capture but would hide parts of the evidence sequence.",
+        "Keep the twine and clothespins. Use the four verified original PNGs at their native aspect ratios and place the pencil annotations on a separate overlay."
+      ]
+    },
+    {
+      "id": "slide_11",
+      "name": "Slide 11 — Methodology: Edge Vision & Occlusions (Origami Roof-Peel Sandbox)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=11",
+      "captures": "showcase-plan/previews/slide-11/",
+      "build": "Integrated the comparison board from d6dc65e and doorway figures and optical overlays from 12dd9f6. Both directions of the Slide 10 handoff keep the bus visible while the overhead print moves.",
+      "qa": "Chrome D3D11 passed at 1920×1080, 1280×720 and 1280×800. Verified three scripted count histories, live roof peel, all three centered boards, scarf coasting versus baseline loss, frame stepping and resuming, density and reset, and both Slide 10 transitions. Zero console errors, uncaught exceptions or WebGL warnings/errors. Sampled 69/82/84 FPS on Intel Iris Xe. More targeted cycles kept 81 geometries and 12 textures after three round trips. Independent review caught the roof approach and print-handoff issues; the final captures show both fixes.",
+      "design": [
+        "A shared overhead bus makes the calibrated doorway and the origin-to-destination crossing visible.",
+        "Two parallel doorway scenes would duplicate the motion and reduce the space available for the far-side confirmation cues.",
+        "Use one shared trajectory with switchable tracking overlays and simultaneous comparison counts. Label scripted outcomes as illustrative and keep the optional density overlay outside the direction-counting logic."
+      ]
+    },
+    {
+      "id": "slide_12",
+      "name": "Slide 12 — Methodology: Custom Kalman ETA (Ghost Bus Race & Split-Flap Marey Wall)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=12",
+      "captures": "showcase-plan/previews/slide-12/",
+      "build": "Integrated the corridor and ghost buses from 400747d and the Marey chart and split-flap board from 8445832. The control loop holds the bus at Stop B and shows motion-only and dwell-aware illustrative timings.",
+      "qa": "Independent review verified all six timing cases, both handoffs, and exact disposal of 57 resources. Fixed dwell-key interference with the board sequence, aligned the chart and cyan trajectory, and made the example arithmetic and unmeasured field arrival error explicit. Chrome D3D11 passed the four focused boards, all scenario and time controls, dwell, replay, reset, HUD separation, and both Slide 11 transitions at 1920×1080, 1280×720 and 1280×800 with zero console, page, or WebGL warnings/errors. Sampled 90 FPS at all three sizes on Intel Iris Xe.",
+      "design": [
+        "The baseline ghost race gives viewers a concrete way to see how the bus stop changes arrival time.",
+        "A published leaderboard could show benchmark numbers but would obscure differences in networks and test protocols.",
+        "Use explicitly illustrative timings for the motion-only and dwell-aware paths. Connect the time-distance wall to the actual route-matching, dual-Kalman, and fallback design."
+      ]
+    },
+    {
+      "id": "slide_13",
+      "name": "Slide 13 — Interface & 3-Role Sync (Accordion Paper Theater & Synapse Stage)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=13",
+      "captures": "showcase-plan/previews/slide-13/",
+      "build": "Integrated the folding theater from f5f7666, the role boards and archived portal backs from 1a91d2d, and the local count and emergency workflows.",
+      "qa": "Independent review verified source evidence, both Stop C transitions, and cancellation and disposal for all pending screenshot loads. Fixed board sequencing after a focused flip, synchronized board updates with pulse arrival, and guarded capacity. Chrome D3D11 passed 1920×1080, 1280×720, and 1280×800 with zero console errors, uncaught exceptions or WebGL warnings/errors. Verified all three archived captures, count and alert order, flip and return, and no live POST requests. Sampled 90 FPS at all three sizes on Intel Iris Xe.",
+      "design": [
+        "The baseline three-wing theater can show how one workflow reaches three interfaces.",
+        "A gallery of portal screenshots would prove the screens exist but would hide the shared event and its recipients.",
+        "Animate the documented driver count adjustment and emergency paths. Use the captured portals on the reverse faces and show the current passenger occupancy-unit discrepancy in the walkthrough."
+      ],
+      "references": ["report/chapters/ch4_design.tex", "BusFlow-frontend/CAPSTONE-PROJECT-main/src/app/pages"]
+    },
+    {
+      "id": "slide_14",
+      "name": "Slide 14 — Results & Performance Analysis (Bus Dynamometer & Pen-Plotter Test Bench)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=14",
+      "captures": "showcase-plan/previews/slide-14/",
+      "build": "Integrated the dynamometer from f0f77d9 and benchmark boards from 61c1ded. The three wall frames fold as the bus rises and lowers on the rollers. The flat canvas boards read their metrics from the audited project data.",
+      "qa": "Independent review verified the reported values, focus and throttle controls, inverse roller coupling, bidirectional Slide 13 handoffs, and disposal. Fixed overlapping or lingering sweep audio and first-click audio unlock. Moved the stylus and its explicitly illustrative run-and-dwell trace onto the ETA board. Chrome D3D11 verified those regressions, all three focused boards, physical detents, sweep and reset at 1920×1080, 1280×720 and 1280×800. No console errors, uncaught exceptions or WebGL warnings/errors. Sampled 90 FPS at all three sizes on Intel Iris Xe.",
+      "design": [
+        "The three-bay dyno provides a place to compare evidence for vision, hardware readiness, and ETA.",
+        "A single benchmark chart would combine measurements with different units, datasets, and collection settings.",
+        "Use flat boards for within-dataset or within-study comparisons. Keep Windows throughput, Pi evidence gaps, and published ETA results labeled in their own contexts."
+      ],
+      "references": ["report/chapters/ch5_impl_results.tex", "showcase-plan/REPO_AUDIT.md"]
+    },
+    {
+      "id": "slide_15",
+      "name": "Slide 15 — Key Highlights & Deliverables (Terminal Retrofit Crate & Conductor Punch)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=15",
+      "captures": "showcase-plan/previews/slide-15/",
+      "build": "Integrated the crate and miniatures from b2335c3 and the packing slips and punchable ticket from 1737c01. The auditor confirmed the four checkpoint mappings and both repository paths in the decoded QR.",
+      "qa": "Independent review and recheck verified evidence, QR decoding, rapid arrows, actual hit targets and repeated graphics disposal. Fixed lid/heel collisions, punch timing, the model lift and keyboard focus and announcement. The 401-pose collision sweep was clear. All four holes appeared at contact before chad ejection. Chrome D3D11 passed all four focused cards, eight click targets, packing, replay and the reverse dyno handoff at 1920×1080, 1280×720 and 1280×800. Zero console errors, uncaught exceptions or WebGL warnings/errors. Sampled 78/78/79 FPS on Intel Iris Xe. Keyboard return and immediate reopen passed separately at all three sizes.",
+      "design": [
+        "The retrofit crate connects the bus arriving at the terminal to a tangible set of deliverables.",
+        "A flat shelf could make the four artifacts easier to scan but would lose the unpacking and conductor-punch sequence.",
+        "Fold open the crate and use four focused packing slips mapped to Slide 5. The evidence distinguishes built, packaged and specified work, with a QR for offline handover paths."
+      ],
+      "references": ["capstone-showcase/src/slides/slide05_ui.js", "report/chapters/ch5_impl_results.tex", "deploy/raspberry_pi/README.md"]
+    },
+    {
+      "id": "slide_16",
+      "name": "Slide 16 — Professional & Technical Learning (Inside-the-Lid Post-Mortem)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=16",
+      "captures": "showcase-plan/previews/slide-16/",
+      "build": "Integrated the lid and curl shader from f223f4f and the six audited lesson pairs from 971bd8b. Browser checks matched the flat hinge and bus pose in both directions with Slide 15, and verified centered focus during initial lift.",
+      "qa": "Chrome D3D11 passed 1920×1080, 1280×720 and 1280×800 with zero console, page or WebGL errors. Verified six 82%-wide focus states, drag curl, eraser, two column controls and the Slide 15 round trip. Sampled 78/79/79 FPS. Independent review verified claims, reversible hinge alignment, early and rapid arrows, and exact disposal of 63 graphics resources. Fixed pointer-cancel recovery and footer keyboard focus, then retested both regressions at all three sizes.",
+      "design": [
+        "The actual crate lid gives the six project lessons a shared physical surface.",
+        "A flat retrospective grid would make the cases immediately visible but would omit the transition from an assumption to the finding that changed it.",
+        "Curl six static assumption sheets over their documented lessons. Keep technical and professional cases separate and allow each lesson to come forward with Right Arrow."
+      ],
+      "references": ["report/chapters/ch7_metrics.tex", "report/chapters/ch5_impl_results.tex", "showcase-plan/REPO_AUDIT.md"]
+    },
+    {
+      "id": "slide_17",
+      "name": "Slide 17 — Roles, Outcomes & Live Demo Launchpad (Hanging Transit Crew Passes)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/#slide=17",
+      "captures": "showcase-plan/previews/slide-17/",
+      "build": "Integrated the Verlet rig from 230b1fa and crew faces from e75f05b. Each pass has two reading beats, followed by the Q&A launchpad with an optional configured camera preview and chapter jumps.",
+      "qa": "Chrome D3D11 passed all eight centered faces at 1920×1080, 1280×720 and 1280×800 with zero console, page or WebGL errors and 79 FPS. Verified physical drag and pick, flips, Q&A shortcuts, and the repeated Slide 16 handoff. The QR decoded to both repo paths. Independent review verified evidence and exact disposal of 51 tracked resources. Fixed missed sub-frame flicks, dialog focus cycling in manual and autoplay modes, and fallback for unreachable embedded viewers. Targeted browser fixtures passed all three fixes and media cleanup. A mounted Pi feed was unavailable for testing.",
+      "design": [
+        "Suspended front and back passes carry the four documented role assignments forward from the easel.",
+        "A static roster would be quicker to scan but would hide the connection between each student and the subsystem on the bus.",
+        "Give each member two Arrow-key reading beats in report order. Open the Q&A launchpad after the final pass and use the optional configured camera source when available."
+      ],
+      "references": ["report/main.tex", "report/chapters/ch7_metrics.tex", "deploy/raspberry_pi/README.md"]
+    },
+    {
+      "id": "video_polish",
+      "name": "Audio / Auto-Play / ?videoTitle=1 / ?capture=1 / RECORDING_GUIDE.md",
+      "status": "DONE",
+      "preview": "http://localhost:5175/?videoTitle=1",
+      "captures": "showcase-plan/previews/video-polish/",
+      "build": "Integrated the PNG exporter and the 4:55 recording guide. The title shows the full project name, university and roster. Local fonts and images finish loading before the export clock starts.",
+      "qa": "Chrome D3D11 passed 1920×1080, 1280×720 and 1280×800 with zero console, page and WebGL errors. Slide 2 starts at frame 601, and an encoded 600-frame title sample decoded as 10.000 seconds. Native title handoff was observed at 10.011 seconds. Two 11,344-frame Auto-Play passes visited all 17 slides, held Q&A and matched sampled pixel hashes with external requests blocked on the second run. The exporter wrote and validated a separate 601-PNG take and manifest. Web Audio cue scheduling and mute passed. Independent QA found the canvas font race, which the bundled fonts and network-blocked retest resolved. Physical footage and audio listening remain unverified.",
+      "design": [
+        "Native recording keeps browser sound, live camera inserts and a wall-clock ten-second title available.",
+        "A fixed timestep driven by browser refresh alone can drift against the recording clock.",
+        "Manual PNG export waits for source images, freezes between steps and advances one 1/60-second frame per screenshot. Record live inputs and sound as separate takes."
+      ],
+      "references": ["report/main.tex", "report/chapters/ch5_impl_results.tex", "deploy/raspberry_pi/README.md"]
+    },
+    {
+      "id": "a3_poster",
+      "name": "Matching A3 Landscape Printable Poster (poster.html -> PDF)",
+      "status": "DONE",
+      "preview": "http://localhost:5175/poster.html",
+      "captures": "showcase-plan/previews/poster/",
+      "build": "Kept the four-column navy-and-green poster. Added a numbered reading order and a report-based flow diagram. Used the archived doorway and dashboard images and plotted the six reference crossing frames, the detector comparisons and the measured Windows replay throughput.",
+      "export": "capstone-showcase/poster.pdf",
+      "qa": "Retested the revised layout in Chrome at all three desktop sizes. The PDF is one exact 420 × 297 mm page with 18 pt minimum authored text and readable charts. The handoff QR decoded from the PDF and the configured demo URL switched correctly in HTML.",
+      "design": [
+        "Keep the team roster, university mark, four columns, flat colors and references strip from the academic design.",
+        "Label the built ML edge, specified backend and ETA workflow, and build-verified dashboards separately.",
+        "Show BusFlow experiments drawn from Chapter 5 and keep mounted Pi and field ETA tests in future work."
+      ],
+      "references": [
+        "showcase-plan/REPO_AUDIT.md",
+        "report/chapters/ch4_design.tex",
+        "report/chapters/ch5_impl_results.tex",
+        "report/chapters/ch6_concl.tex"
+      ]
+    }
+  ]
+}

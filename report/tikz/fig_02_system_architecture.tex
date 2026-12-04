@@ -1,0 +1,99 @@
+\begin{tikzpicture}[
+    font=\footnotesize, rounded corners=0pt,
+    >=Latex,
+    layer/.style={draw=black, line width=0.8pt, fill=black!4, inner sep=6pt},
+    comp/.style={draw=black, line width=0.7pt, fill=white, align=center, minimum height=1.18cm, inner xsep=3.5pt, inner ysep=3pt},
+    compmuted/.style={draw=black, line width=0.7pt, fill=black!7, align=center, minimum height=1.18cm, inner xsep=3.5pt, inner ysep=3pt},
+    compdash/.style={draw=black, dashed, line width=0.7pt, fill=white, align=center, minimum height=1.18cm, inner xsep=3.5pt, inner ysep=3pt},
+    rolebox/.style={draw=black, line width=0.7pt, fill=white, align=center, minimum height=0.85cm, text width=4.05cm},
+    lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt},
+    solidline/.style={->, draw=black, line width=0.85pt},
+    dashline/.style={->, draw=black, dashed, line width=0.85pt},
+    authline/.style={->, draw=black, densely dotted, line width=0.95pt}
+  ]
+
+  % Top row - Layer 1: Onboard Edge
+  \node[comp, minimum height=1.48cm, text width=3.08cm] (cam) at (0, 0) {\textbf{Overhead camera}\\{\scriptsize YOLOv8n $\rightarrow$ tracks $\rightarrow$ gate}\\{\scriptsize 1 s JSON via MQTT / stdout}};
+  \node[comp, minimum height=1.48cm, text width=3.08cm, right=0.42cm of cam] (gnss) {\textbf{GNSS receiver}\\{\scriptsize UART / USB $\cdot$ WGS-84 fixes}\\{\scriptsize Queue + authenticated upload}};
+  \node[above=0.28cm of $(cam.north)!0.5!(gnss.north)$, font=\bfseries\footnotesize] (l1title) {Onboard bus edge (Raspberry Pi)};
+  \begin{scope}[on background layer]
+    \node[layer, fit=(cam)(gnss)(l1title)] (l1box) {};
+  \end{scope}
+
+  % Top row - Layer 2: External Data & Identity
+  \node[comp, minimum height=1.48cm, text width=3.38cm, right=0.85cm of gnss] (otd) {\textbf{Delhi Open Transit Data}\\{\scriptsize \texttt{VehiclePositions.pb}\\via HTTPS}\\{\scriptsize Static GTFS route catalog}};
+  \node[comp, minimum height=1.48cm, text width=2.78cm, right=0.42cm of otd] (setu) {\textbf{Setu eKYC}\\{\scriptsize Hosted DigiLocker eKYC}\\{\scriptsize Start + complete exchange}};
+  \node[above=0.28cm of $(otd.north)!0.5!(setu.north)$, font=\bfseries\footnotesize] (l2title) {External data and identity};
+  \begin{scope}[on background layer]
+    \node[layer, fit=(otd)(setu)(l2title)] (l2box) {};
+  \end{scope}
+
+  % Middle layer - Central server row 1
+  \node[compmuted, text width=2.54cm, below=2.6cm of cam.south west, anchor=north west] (norm) {\textbf{Normalize GPS / OTD}\\{\scriptsize Resolve trip and pattern}};
+  \node[compmuted, text width=2.54cm, right=0.35cm of norm] (mm) {\textbf{Metric map-matcher}\\{\scriptsize Directed shape \& anchors}};
+  \node[compmuted, text width=2.26cm, right=0.35cm of mm] (tkf) {\textbf{Time-domain KF}\\{\scriptsize Progress and speed}};
+  \node[compmuted, text width=2.44cm, right=0.35cm of tkf] (skf) {\textbf{Spatial pace KF}\\{\scriptsize Ordered stops \& link pace}};
+  \node[comp, text width=2.50cm, right=0.35cm of skf] (auth) {\textbf{Authentication}\\{\scriptsize Provider / local session}};
+
+  % Middle layer - Central server row 2
+  \node[compdash, text width=2.54cm, below=0.95cm of norm] (occ) {\textbf{Occupancy endpoint}\\{\scriptsize Separate bus-keyed state}};
+  \node[comp, text width=2.54cm, right=0.35cm of occ] (redis) {\textbf{Redis / cache}\\{\scriptsize Latest state and expiry}};
+  \node[comp, text width=2.26cm, right=0.35cm of redis] (pg) {\textbf{PostgreSQL}\\{\scriptsize Catalog, fixes and events}};
+  \node[comp, text width=5.50cm, right=0.35cm of pg] (snap) {\textbf{Versioned bus snapshot $\rightarrow$ REST + Socket.IO}\\{\scriptsize Position / ETA provenance plus independently timed occupancy}};
+
+  \node[above=0.28cm of $(tkf.north)!0.5!(skf.north)$, font=\bfseries\footnotesize] (l3title) {Central server (NestJS and ETA engine)};
+  \coordinate (serverBase) at ($(snap.south)+(0,-.35)$);
+  \begin{scope}[on background layer]
+    \node[layer, fit=(norm)(auth)(occ)(snap)(l3title)(serverBase)] (l3box) {};
+  \end{scope}
+
+  % Bottom layer - Client portals
+  \node[rolebox, below=2.35cm of $(occ.south)!0.5!(redis.south)$, xshift=0.3cm] (p1) {\textbf{Passenger} $\cdot$ Search \& track};
+  \node[rolebox, right=0.42cm of p1] (p2) {\textbf{Driver} $\cdot$ Count controls \& alerts};
+  \node[rolebox, right=0.42cm of p2] (p3) {\textbf{Authority} $\cdot$ Fleet, analytics \& alerts};
+  \node[above=0.25cm of p2.north, font=\bfseries\footnotesize] (l4title) {BusFlow client (React 18 / Vite 6 / Leaflet)};
+  \begin{scope}[on background layer]
+    \node[layer, fit=(p1)(p2)(p3)(l4title)] (l4box) {};
+  \end{scope}
+
+  % Internal ETA pipeline arrows
+  \draw[solidline] (norm) -- (mm);
+  \draw[solidline] (mm) -- (tkf);
+  \draw[solidline] (tkf) -- (skf);
+  \draw[solidline] (skf.south) -- (skf.south |- snap.north);
+
+  % DB and cache connections
+  \draw[-, draw=black, line width=0.75pt] (norm.south) -- ++(0,-0.32) -| (pg.north);
+  \draw[-, draw=black, line width=0.75pt] (redis.south) -- ++(0,-0.27) -| ($(snap.south west)+(2.2,0)$);
+  \draw[dashline] (occ.south) -- ++(0,-0.49) -| ($(snap.south east)+(-2.2,0)$);
+
+  % Cross-layer connections
+  \draw[solidline] (gnss.south) -- ++(0,-.60) coordinate (gpsBend)
+    -- node[midway, above, lbl] {\texttt{POST /telemetry/gps}}
+    ($(norm.north |- gpsBend)+(-.45,0)$) -- ($(norm.north)+(-.45,0)$);
+  \draw[solidline] (otd.south) -- ++(0,-1.15) coordinate (otdBend)
+    -- node[pos=.45, above, lbl] {Positions + static catalog}
+    ($(norm.north |- otdBend)+(.48,0)$) -- ($(norm.north)+(.48,0)$);
+  \draw[authline] (setu.south) -- (auth.north);
+
+  % Edge bridge left-margin route
+  \draw[dashline] ($(cam.south)+(-1.0,0)$) -- ++(0,-0.48) -| ($(norm.west)+(-1.5,0)$) |- (occ.west);
+  \node[anchor=west, align=left, font=\fontsize{6.5}{8}\selectfont, inner sep=0pt] at ($(norm.west)+(-1.42,-.5)$)
+    {Edge bridge\\[-2pt]\scalebox{.68}[1]{(MQTT $\to$ HTTP)}};
+
+  % Server <-> Client connections
+  \draw[solidline] ([xshift=2.0cm]snap.south) -- ([xshift=2.0cm]snap.south |- l4box.north)
+    node[pos=0.76, left=4pt, lbl] {REST reads / \texttt{bus:update}};
+  \draw[dashline] ($(l4box.north)+(-1.3,0)$) -- ++(0,.42) coordinate (driverBend)
+    -- node[midway, below, lbl] {Driver \texttt{POST /telemetry/occupancy}}
+    ($(occ.south |- driverBend)+(-.7,0)$) -- ($(occ.south)+(-.7,0)$);
+
+  % Clean compact monochrome legend at bottom
+  \node[below=0.45cm of l4box.south, anchor=north, font=\footnotesize] (leg) {
+    \begin{tabular}{@{}l@{\hspace{.8cm}}l@{\hspace{.8cm}}l@{}}
+      \tikz[baseline=-0.5ex]\draw[solidline] (0,0)--(0.65,0); Position, feed \& ETA path &
+      \tikz[baseline=-0.5ex]\draw[authline] (0,0)--(0.65,0); Auth flow &
+      \tikz[baseline=-0.5ex]\draw[dashline] (0,0)--(0.65,0); Independent occupancy path
+    \end{tabular}
+  };
+\end{tikzpicture}

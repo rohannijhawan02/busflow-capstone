@@ -1,0 +1,20 @@
+{
+  "video": "data/external_videos/PAMELA_overview_alight_sample.mp4",
+  "source_page": "https://videodatasets.org/PAMELA-UANDES/whole_data.html",
+  "used_for_training": false,
+  "scope": "Manual review of source frames 0 through 139 only; not full-video ground truth. Actual alighting in a metropolitan train laboratory model, not a bus deployment test.",
+  "first_frame": 0,
+  "last_frame": 139,
+  "entered": 0,
+  "exited": 5,
+  "passengers": [
+    {"id": "P1", "description": "Light top, pale patterned shoulder/back area, nearest doorway at frame zero", "review_frames": [0, 10, 20, 30]},
+    {"id": "P2", "description": "Teal top and dark hair, follows P1 and turns left on platform", "review_frames": [20, 30, 40, 50, 60]},
+    {"id": "P3", "description": "Dark coat and dark headwear, follows P2 and turns left", "review_frames": [40, 50, 60, 70, 80]},
+    {"id": "P4", "description": "Light hair, blue outerwear and warm-colored top, walks forward", "review_frames": [60, 70, 80, 90, 100, 110]},
+    {"id": "P5", "description": "White sleeves, dark vest/backpack straps, follows P4", "review_frames": [90, 100, 110, 120, 130]}
+  ],
+  "excluded": "The dark-clothed person already well onto the platform at frame zero has no observed exit in this prefix. The following person in dark clothing with pale sleeve stripes is still traversing the doorway at the end of the reviewed prefix.",
+  "review_artifact": "review/investigation/pamela_first160.jpg",
+  "limitation": "Low-resolution public preview and partial clip. Manual event identity/order evidence; exact crossing timestamps depend on head/body gate placement. Full 760-frame identity annotation remains unfinished."
+}

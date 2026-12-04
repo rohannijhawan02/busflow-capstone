@@ -1,0 +1,49 @@
+{
+  "method": "Visual review of trajectories and distinct passengers; totals exclude incomplete boarding at clip end. Count overlays in upstream demos are not ground truth. Camera gates were calibrated on these clips, so this checks behavior after calibration, not zero-setup accuracy.",
+  "clips": {
+    "overhead_reported_clip": {
+      "video": "CameraModule/video5.mp4",
+      "entered": 6,
+      "exited": 0,
+      "identities": [
+        "red_dupatta",
+        "plaid_man",
+        "blue_shirt_man",
+        "white_shirt_man",
+        "cream_outfit_woman",
+        "blue_green_dupatta"
+      ],
+      "scope": "Training-source regression: this video supplies detector correction crops, not unseen-video validation.",
+      "review_artifact": "review/investigation/v4_bus_event_contact.jpg"
+    },
+    "external_side": {
+      "video": "data\\external_videos\\busoccupancycounter_input.mp4",
+      "entered": 4,
+      "exited": 0,
+      "identities": [
+        "grey_suit_man",
+        "blue_headscarf_woman",
+        "blue_shirt_curly_hair_woman",
+        "maroon_shirt_man"
+      ],
+      "incomplete_at_end": [
+        "striped_shirt_man"
+      ],
+      "review_artifact": "review/investigation/side_body_event_review.jpg",
+      "detector_target": "person"
+    },
+    "external_front": {
+      "video": "data/external_videos/Kunal-ghogare_busfinal.mp4",
+      "entered": 4,
+      "exited": 0,
+      "identities": [
+        "red_coat_woman",
+        "black_coat_woman",
+        "bald_man",
+        "brown_sweater_long_hair_man"
+      ],
+      "review_artifact": "review/investigation/front_body_event_review.jpg",
+      "detector_target": "person"
+    }
+  }
+}

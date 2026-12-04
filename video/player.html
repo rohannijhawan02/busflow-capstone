@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-mode="split1080">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BusFlow Capstone Video</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="engine/styles.css">
+</head>
+<body>
+  <main id="frame" data-mode="split1080">
+    <section id="motion-stage" aria-label="Motion graphics"></section>
+    <aside id="speaker-panel" aria-label="Presenter zone">
+      <div class="presenter-top">
+        <span class="studio-label">BusFlow / Capstone</span>
+        <span id="speaker-section"></span>
+      </div>
+      <div id="studio-timeline" class="studio-timeline" aria-label="Scene progress"></div>
+      <div class="camera-guide" aria-label="16 by 9 presenter camera overlay placement">
+        <span class="camera-corner" aria-hidden="true"></span><span class="camera-corner" aria-hidden="true"></span>
+        <span class="camera-corner" aria-hidden="true"></span><span class="camera-corner" aria-hidden="true"></span>
+        <div id="camera-icon" aria-hidden="true"></div>
+        <strong>PRESENTER CAMERA ZONE (40%)</strong>
+        <small>16:9 webcam overlay guide</small>
+      </div>
+      <div class="speaker-lower glass-card" id="speaker-lower">
+        <div class="speaker-roll" id="speaker-roll"></div>
+        <p id="speaker-name"></p>
+        <p id="speaker-role"></p>
+        <span class="speaker-cue-label">Beat cue</span>
+        <p id="speaker-cue"></p>
+      </div>
+    </aside>
+  </main>
+  <nav id="playback-hud" aria-label="Playback controls" hidden>
+    <button id="play-toggle" type="button">Play</button>
+    <select id="scene-jump" aria-label="Jump to scene"></select>
+    <input id="scrubber" type="range" min="0" value="0" step="any" aria-label="Scrub timeline">
+    <output id="playback-time" for="scrubber"></output>
+    <select id="mode-switch" aria-label="Layout"><option value="split1080">Split view</option><option value="motion60">Motion only</option></select>
+  </nav>
+
+  <script src="engine/shared.js"></script>
+  <script src="engine/scenes_1_to_4.js"></script>
+  <script src="engine/scenes_5_to_8.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const meta = window.BUSFLOW_META;
+      const scenes = window.BUSFLOW_SCENES;
+      const h = window.BUSFLOW_HELPERS;
+      const $ = id => document.getElementById(id);
+      const query = new URLSearchParams(location.search);
+      const headless = query.get('headless') === '1';
+      const frame = $('frame');
+      const stage = $('motion-stage');
+      const speaker = {
+        section: $('speaker-section'), lower: $('speaker-lower'), name: $('speaker-name'),
+        roll: $('speaker-roll'), role: $('speaker-role'), cue: $('speaker-cue'),
+      };
+      const progress = $('studio-timeline');
+      const hud = $('playback-hud');
+      const jump = $('scene-jump');
+      const scrubber = $('scrubber');
+      const modeSwitch = $('mode-switch');
+      const playbackTime = $('playback-time');
+      const toggle = $('play-toggle');
+      let duration = 0;
+      const timeline = Object.entries(meta).map(([id, info], index) => {
+        const start = duration;
+        duration += info.duration;
+        return { ...info, id, index, start, end: duration };
+      });
+      const byId = Object.fromEntries(timeline.map(item => [item.id, item]));
+      let activeId;
+      let activeBeat;
+      let mode;
+      let playhead = 0;
+      let animation = null;
+      let playStarted = 0;
+
+      $('camera-icon').innerHTML = h.icon('camera', 37);
+      const ticks = timeline.map(item => {
+        const label = document.createElement('span');
+        label.className = 'studio-tick';
+        label.textContent = String(item.index + 1);
+        label.title = item.title;
+        progress.append(label);
+        return label;
+      });
+
+      function fitFrame() {
+        if (headless) return;
+        const width = mode === 'motion60' ? 1152 : 1920;
+        const exact = innerWidth === width && innerHeight === 1080;
+        const hudHeight = exact ? 0 : hud.offsetHeight + 24;
+        const height = Math.max(1, innerHeight - hudHeight);
+        const scale = Math.min(innerWidth / width, height / 1080);
+        frame.style.left = `${(innerWidth - width * scale) / 2}px`;
+        frame.style.top = `${(height - 1080 * scale) / 2}px`;
+        frame.style.transform = `scale(${scale})`;
+      }
+
+      function setMode(value) {
+        mode = value === 'motion60' ? 'motion60' : 'split1080';
+        document.documentElement.dataset.mode = frame.dataset.mode = mode;
+        modeSwitch.value = mode;
+        fitFrame();
+      }
+
+      function loadScene(item) {
+        if (activeId === item.id) return;
+        activeId = item.id;
+        stage.replaceChildren();
+        if (scenes[item.id]) {
+          scenes[item.id].init(stage, h);
+        } else {
+          stage.innerHTML = `<article class="bf-scene"><header class="bf-header"><div class="bf-kicker">BusFlow Capstone</div><h1>${h.escapeHtml(item.title)}</h1><p>Scene file unavailable</p></header></article>`;
+        }
+        speaker.section.textContent = `${String(item.index + 1).padStart(2, '0')} / ${item.title}`;
+        ticks.forEach((tick, i) => tick.classList.toggle('is-current', i === item.index));
+      }
+
+      function renderAtTime(sceneId, tLocal, globalTime, nextMode = mode) {
+        const item = byId[sceneId];
+        if (!item) throw new RangeError(`Unknown BusFlow scene ${sceneId}`);
+        if (nextMode !== mode) setMode(nextMode);
+        const local = Math.min(item.duration, Math.max(0, Number(tLocal) || 0));
+        const global = Number.isFinite(globalTime) ? globalTime : item.start + local;
+        loadScene(item);
+        scenes[sceneId]?.render(local, item.duration, stage, h);
+        const beatIndex = h.beatAt(item.beats, local);
+        const beat = item.beats[beatIndex];
+        const presenter = beat ?? item;
+        if (activeBeat !== presenter) {
+          const roll = beat?.roll ?? item.roll;
+          speaker.name.textContent = beat?.speaker ?? item.speaker;
+          speaker.roll.textContent = roll ? `Roll ${roll}` : '';
+          speaker.role.textContent = beat?.role ?? item.role;
+          speaker.cue.textContent = beat?.cue ?? item.cue ?? item.title;
+          activeBeat = presenter;
+        }
+        const elapsed = local - (beat?.start ?? 0);
+        const previousBeat = item.beats[beatIndex - 1];
+        const handoff = previousBeat && previousBeat.speaker !== beat.speaker;
+        const transition = h.easeOutCubic(handoff ? elapsed / .45 : local / .6);
+        speaker.lower.style.transform = `translateY(${(1 - transition) * 12}px)`;
+        speaker.lower.style.opacity = .82 + transition * .18;
+        speaker.cue.style.opacity = .72 + .28 * h.easeOutCubic(elapsed / .45);
+        ticks.forEach((tick, i) => tick.style.setProperty('--progress', i < item.index ? 1 : i === item.index ? local / item.duration : 0));
+        return { sceneId, tLocal: local, globalTime: global, mode, available: Boolean(scenes[sceneId]) };
+      }
+
+      window.__renderAtTime = renderAtTime;
+      window.__BUSFLOW_TIMELINE = timeline;
+      setMode(query.get('mode'));
+      if (headless) return;
+
+      const timecode = value => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
+      timeline.forEach(item => jump.add(new Option(`${item.index + 1}. ${item.title}`, item.id)));
+      scrubber.max = duration;
+      hud.hidden = false;
+      fitFrame();
+      addEventListener('resize', fitFrame);
+
+      function seek(value) {
+        playhead = Math.min(duration, Math.max(0, value));
+        const item = timeline.findLast(entry => playhead >= entry.start);
+        renderAtTime(item.id, playhead - item.start, playhead);
+        jump.value = item.id;
+        scrubber.value = playhead;
+        playbackTime.textContent = `${timecode(playhead)} / ${timecode(duration)}`;
+      }
+
+      function pause() {
+        cancelAnimationFrame(animation);
+        animation = null;
+        toggle.textContent = 'Play';
+      }
+
+      function step(now) {
+        seek((now - playStarted) / 1000);
+        if (playhead >= duration) pause();
+        else animation = requestAnimationFrame(step);
+      }
+
+      toggle.addEventListener('click', () => {
+        if (animation !== null) {
+          pause();
+          return;
+        }
+        if (playhead >= duration) seek(0);
+        toggle.textContent = 'Pause';
+        playStarted = performance.now() - playhead * 1000;
+        animation = requestAnimationFrame(step);
+      });
+      const scrub = value => {
+        seek(value);
+        if (animation !== null) playStarted = performance.now() - playhead * 1000;
+      };
+      scrubber.addEventListener('input', () => scrub(Number(scrubber.value)));
+      jump.addEventListener('change', () => scrub(byId[jump.value].start));
+      modeSwitch.addEventListener('change', () => setMode(modeSwitch.value));
+      addEventListener('keydown', event => {
+        if (event.target.matches('button, select, input') || event.code !== 'Space') return;
+        event.preventDefault();
+        toggle.click();
+      });
+      seek(byId[query.get('scene')]?.start || 0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "video": "data/external_videos/Kunal-ghogare_busfinal.mp4",
+  "annotation_method": "Manual visual review of original RGB frames; visible physical heads, including partially visible heads. Mirror reflections are excluded. No detector predictions or source count overlays were used as labels.",
+  "used_for_training": false,
+  "scope": "Four unseen-source visible-head frames. This is a small spatial/count test, not a directional counting benchmark.",
+  "full_frames": [
+    {"frame": 70, "boxes": [[715, 75, 840, 250], [1050, 80, 1160, 210], [1380, 15, 1460, 105], [1580, 45, 1680, 180]]},
+    {"frame": 211, "boxes": [[840, 50, 960, 200], [1090, 0, 1225, 160], [885, 300, 1070, 570], [1730, 430, 1875, 670]]},
+    {"frame": 282, "boxes": [[725, 40, 910, 230], [800, 195, 990, 470]]},
+    {"frame": 357, "boxes": [[1380, 195, 1710, 580]]}
+  ]
+}

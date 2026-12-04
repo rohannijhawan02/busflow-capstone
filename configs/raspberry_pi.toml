@@ -1,0 +1,35 @@
+# Reference overhead clip. Copy and calibrate this profile for the installed camera.
+[geometry]
+frame_width = 1920
+frame_height = 1080
+require_frame_size = true
+zone_x1 = 300
+zone_y1 = 309
+zone_x2 = 1810
+zone_y2 = 490
+zone_angle = 0.0
+interior_side = "above"
+allow_inferred_origin = false
+
+[model]
+input_width = 416
+input_height = 416
+detection_target = "head"
+confidence_threshold = 0.20
+iou_threshold = 0.45
+inference_threads = 3
+
+[tracking]
+track_high_threshold = 0.25
+track_low_threshold = 0.15
+new_track_threshold = 0.25
+match_iou_threshold = 0.2
+track_buffer_frames = 30
+min_hits = 2
+min_box_size = 25
+
+[telemetry]
+emit_interval_seconds = 1.0
+mqtt_host = ""
+mqtt_port = 1883
+mqtt_topic = "bus/door/counts"

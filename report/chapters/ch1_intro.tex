@@ -1,0 +1,510 @@
+% The main report sets the chapter page geometry and Arabic page numbering.
+\begingroup
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\pghead{INTRODUCTION}
+\vspace{-14pt}
+\sech{1.1 Project Overview}
+\nopagebreak[4]
+
+A passenger arriving at a bus stop makes two decisions in quick succession.
+Is the bus close enough to wait for? If it arrives full, is the next service a
+better option? A timetable helps answer the first question under regular
+conditions. A location marker is useful when actual service departs from the
+timetable, but it takes some knowledge of the route to interpret it. The bus
+may be on another branch, travelling in the opposite direction or delayed two
+stops away. Without a load estimate, even a good countdown leaves the second
+question unanswered. This project treats location, estimated time of arrival
+(ETA) and onboard occupancy as three observations about the same service.
+
+Our design target is an Indian urban transit network where an operator may start with
+one instrumented bus and expand route by route. Mixed traffic complicates
+that starting point. Two trips on the same route can spend very different
+amounts of time between stops, and a busy stop can hold a bus longer than a
+nearby traffic signal. Studies using bus GPS data under Indian traffic
+conditions motivate updating predictions from observed progress and travel
+times~\cite{vanajakshi2009,padmanaban2010}. The data that can support such a
+prediction are uneven. A route may have a stop list but no surveyed geometry,
+or a receiver may provide fresh positions with no reliable heading at low
+speed. The system has to indicate which parts of a bus report are current and
+which are uncertain.
+
+For occupancy, our unit of measurement is a completed crossing of a bus
+doorway. An overhead red, green and blue (RGB) camera looks down on the
+threshold. From this angle, shoulders and torsos overlap and may be partly
+out of frame. Head boxes provide a smaller target whose centre can be followed
+through the gate, although covered heads, bags and closely spaced passengers
+still challenge detection. We fine-tuned a head-only YOLOv8n detector and
+implemented a local tracker using ByteTrack's two-stage association idea:
+strong detections are matched first and weaker detections can help continue
+existing tracks~\cite{yolov8,bytetrack2022}. The track ID denotes a
+short-lived trajectory in one camera view. The occupancy pipeline needs no
+passenger names or persistent identities.
+
+The counter calibrates a finite strip across the doorway and assigns an
+exterior and an interior side. A track must establish an origin, supply
+evidence that it traversed the strip, and be observed on the opposite side
+long enough to confirm the event. A person who steps up to the doorway and
+turns back cancels the pending transition. The strip can be rotated for a
+different view, and a trajectory outside its lateral ends should contribute
+no event. The occupancy accumulator starts from a known or reconciled
+onboard count. Each confirmed boarding adds one and each confirmed
+alighting subtracts one. The running estimate depends on the coverage of
+the calibrated doorway and can be reconciled by staff.
+
+This distinction between seeing a head and counting a crossing changed how
+we debugged the prototype. A narrow gate initially yielded two entries on a
+reference recording with six manually reviewed boarders. Widening the gate
+recovered three crossings with the earlier detector. The remaining defect
+required looking at the labels and tracks together. In one sequence the
+annotation had attached to a bag near the passenger in a red dupatta,
+while the actual covered head was lower in the image. Correcting the
+head label and retaining the bag as a negative gave the v6 training run
+better supervision. Final v6 recorded all six reference boardings without
+counting an exit. We also tested an optional RGB density check to see
+whether head evidence in the current and recent boxes could reject a false
+strap crossing. That check remains experimental. A strict single-frame
+density threshold also rejected genuine crossings in the reversed control.
+
+The onboard compute decision follows from the size and timing of the data.
+Streaming camera frames to a server requires a sustained uplink at the same
+time as the bus moves through changes in mobile coverage. Local inference can
+continue with a video input during an uplink interruption. Only small count
+messages need to leave the device for normal operation, which reduces airtime
+and limits the circulation of passenger imagery. These are reasons to put
+delay-sensitive processing close to the sensor in an intelligent
+transportation system~\cite{arthurs2022}. The trade-off is a smaller compute
+budget on the bus. We selected a 416-pixel v6 ONNX export for the Raspberry Pi
+ARM64 pilot and bundled the runtime dependencies for offline setup. Host
+replay confirmed identical crossing frames for the export and PyTorch
+checkpoint. The host benchmarks report both processing and end-to-end throughput
+for the packaged release.
+
+The vehicle tracking architecture accepts live fixes from the prototype's
+onboard Global Navigation Satellite System (GNSS) receiver and positions
+from the authorized Delhi Open Transit Data (OTD)
+\texttt{VehiclePositions.pb} feed. One input represents a registered local
+bus and its assignment. The other carries Delhi fleet vehicles and their
+available trip descriptors in a GTFS Realtime message~\cite{otd_realtime,gtfs_rt}.
+An input adapter preserves the vehicle identity,
+its source and observation time before passing the normalized fix to the
+same processing stages. A repeated observation from an upstream snapshot
+carries the same evidence even when the feed header advances. Local and
+Delhi vehicle identities have separate namespaces, and only an explicit
+fleet mapping can establish that two observations describe the same bus.
+Delhi provides a public-data integration context. A local deployment still
+requires its own route catalogue and measurements.
+
+An input position becomes useful for arrival prediction once we know
+where it falls along the trip. The route-processing workflow first resolves a directed route
+pattern, then evaluates nearby portions of its geometry. A candidate match
+has to fit the fix, the direction of travel when available and recent
+progress. That helps distinguish parallel or overlapping alignments where
+the nearest point alone can choose the wrong segment~\cite{newson2009}.
+Stops are anchored in their visit order, with separate
+occurrences for a stop visited twice on a loop. A validated shape or an
+operator-approved road-following alignment is required for distance-based
+inference. Joining the stops in order is sufficient for a schematic map.
+If a detour or ambiguous pattern prevents a credible match, the snapshot can
+retain a position with its status while withholding the live countdown or
+serving an applicable labelled schedule estimate.
+
+The ETA architecture uses two filters for different quantities. A
+time-domain Kalman filter updates along-route position and speed as fixes
+arrive. The spatial Kalman filter carries deviations in running pace along
+successive route links. A link's pace is expressed in seconds per metre, so
+the remaining link distance can be combined with the estimated pace and
+downstream stop dwell to calculate a stop-specific
+arrival~\cite{kalman1960,achar2020}. Local delays influence nearby links and the
+effect decays with distance. With only one bus and no travel history, the
+estimator starts from configured route defaults and updates from that bus's
+credible observations. Recent traversals by other buses can improve the
+reference where they share the route pattern and direction. Configured defaults let the estimator operate with sparse history and
+provide a reference for comparisons on routes with more observations.
+
+BusFlow calls its staff roles \textbf{Driver} and \textbf{Authority},
+corresponding to \textbf{Conductor} and \textbf{Transport Operator} in early
+planning. Passengers search by stop pair and track a bus's location, next
+stop, backend-supplied ETA and occupancy. The Driver portal lets staff
+correct counts and report emergencies. Authority shows fleet positions and
+their ages, route filters, hourly occupancy and recent alerts. The verified
+React~18 and Vite~6 build uses Leaflet, REST and Socket.IO. The NestJS/PostgreSQL architecture assigns ingestion and ETA estimation to
+the central service, with optional Redis for latest state.
+
+The shared bus record expresses occupancy as an integer count and carries
+capacity where known so every portal can calculate the same percentage.
+Position, occupancy and ETA carry independent timestamps. A count update
+at the doorway leaves the displayed age of the last GNSS fix intact.
+
+\vspace{8pt}
+\noindent\textbf{1.1.1 Technical Terminology}\par\nopagebreak[4]
+
+\textbf{AVL, GNSS and GPS.} Automatic Vehicle Location (AVL) is the process
+of collecting and reporting a vehicle's position at intervals. GNSS is the
+general term for satellite navigation systems, of which the Global
+Positioning System (GPS) is one. A fix is an observation tied to its
+measurement time and can include ground speed, course and quality fields.
+
+\textbf{GTFS and route pattern.} GTFS Schedule describes stops, routes,
+trips, stop times, service dates and optional shape geometry. GTFS Realtime
+(GTFS-RT) can associate a position measurement with a vehicle and trip.
+In this report, a route pattern is a directed alignment with ordered stop
+occurrences, while a trip instance is a particular run on a service
+date~\cite{gtfs_schedule,gtfs_rt}.
+
+\textbf{Map-matching, dwell and ETA.} Map-matching infers where a measured
+fix belongs along a known route. Dwell is the interval between a bus arriving
+at a stop and departing from it. ETA is the predicted interval to arrival at
+a named stop occurrence. Its meaning depends on the stop and the time at
+which the forecast was generated.
+
+\textbf{Detection, association and occupancy.} Detection locates a head box
+in a frame. Association links measured boxes over several frames to keep a
+trajectory. A crossing event is a direction-qualified passage through the
+calibrated gate. Occupancy is the running estimate of people onboard, while
+image-plane density estimates the distribution of visible heads in a
+frame.
+
+\vspace{8pt}
+\noindent\textbf{1.1.2 Problem Statement}\par\nopagebreak[4]
+
+The operational problem is to infer how far a bus has progressed on its
+trip, when it can reach each upcoming stop and how many passengers are
+onboard from observations of different quality and cadence. Camera evidence
+can be incomplete during a crossing, and a location fix can be valid while
+its associated route remains ambiguous. Missing data and contradictory cues
+must produce an understandable status for the user instead of a precise
+number with an unclear basis.
+
+\vspace{8pt}
+\noindent\textbf{1.1.3 Goal}\par\nopagebreak[4]
+
+Our goal is a low-cost monitoring prototype that gives passengers useful
+stop-level information, lets Driver staff check the onboard count and gives
+Authority staff a view of fleet activity. The architecture should work from one
+instrumented bus and become more informative as local observations
+accumulate. Wherever a reading is old, approximate or unavailable, the
+interface contract should carry enough information to say so.
+
+\vspace{8pt}
+\noindent\textbf{1.1.4 Solution}\par\nopagebreak[4]
+
+The solution pairs an onboard vision process with a central route and
+telemetry service. The onboard process turns RGB frames into direction
+events and a count, while the location adapters provide independently timed
+fixes to the route matcher and estimator. The central snapshot contract joins their latest usable outputs by vehicle
+and trip context for the three BusFlow portals. The final evaluation draws
+on controlled video replays, model export parity, package checks and the
+production client build.
+
+\vspace{12pt}
+\sech{1.2 Need Analysis}
+\nopagebreak[4]
+
+A passenger deciding when to leave for a stop has to allow for two costs:
+waiting too long and arriving after the bus has gone. The decision is harder
+when the stop serves several patterns or the next bus may be too crowded to
+board. A stop-specific ETA gives a rider a time reference, and a recent
+occupancy estimate adds context for choosing between services. This can
+matter to a student making a connection, a shift worker travelling at a
+fixed hour, or someone who needs extra time to get to the stop. Earlier
+automatic vehicle location studies measured the waiting margin riders
+needed to avoid missing a bus and found that arrival prediction could
+reduce it in the systems evaluated~\cite{cathey2003}. Measuring the same
+benefit on a municipal bus route would require local service and rider data.
+
+The Driver and Authority roles face different decisions. Driver staff
+need an estimate they can check or correct when people bunch at the gate.
+Authority staff need to know whether a heavily loaded bus is also
+late, whether the next bus is close behind and whether a quiet marker is
+stationary or simply out of contact. A position, count and timestamp viewed
+together can help distinguish persistent crowding on a service from a gap
+in telemetry. With several weeks of credible observations, Authority staff could
+compare loads and running times by time of day before deciding where to send
+a supervisor or adjust capacity. These uses depend on consistent units and
+vehicle identity across screens. A manual correction should carry its own
+source and time so it remains interpretable alongside camera-derived counts.
+
+A smaller operation also has to account for the cost of collecting the
+data. Camera analysis on the Pi puts the per-frame work on a modest onboard
+computer and keeps the uplink workload to positions and count summaries.
+This can make data use less dependent on camera resolution and fleet size
+than a deployment that streams video from every bus. It also keeps the
+counting process useful during interruptions, provided the local camera and
+power are available. Edge ITS literature identifies bandwidth, response time
+and compute placement as related deployment choices~\cite{arthurs2022}.
+Any operating-cost estimate for this prototype would still need local
+measurements of device uptime, power, connectivity and maintenance.
+
+Open transport formats lower the effort of adding an agency or replacing
+one input source. GTFS Schedule provides a common structure for ordered
+stops and trips, while GTFS Realtime provides observation times and
+vehicle and trip fields for associating live positions with scheduled
+service~\cite{gtfs_schedule,gtfs_rt,gtfs_rt_bp}. Delhi OTD provides a concrete
+Indian integration case through a static catalogue and an authorized
+vehicle-position feed~\cite{otd_docs,otd_static,otd_realtime}. Its approximate
+timetable illustrates why a service directory and a live forecast need
+different labels. A useful initial installation can begin with a small
+catalogue of validated routes and configured running and dwell defaults.
+Repeated local runs can then reveal where the ETA drifts, where the doorway
+count needs recalibration and where finer modelling would be worth the
+data-collection effort.
+
+\vspace{12pt}
+\sech{1.3 Research Gaps}
+\nopagebreak[4]
+
+\begin{enumerate}
+\item \textbf{Disconnected location and occupancy streams.}
+GTFS Realtime allows optional occupancy fields, and systems such as The
+Transit Clock show how vehicle observations can feed an arrival prediction
+service~\cite{gtfs_rt,transitclock}. Delhi OTD documents the authorized
+position feed, which gives our integration a location input. Joining a doorway count to the correct service calls for a shared bus and
+trip identifier while preserving the measurement time~\cite{otd_docs}.
+The snapshot contract records source, age and units for each stream.
+
+\item \textbf{Occlusion, headwear and false triggers at the doorway.}
+Head-detection and overhead passenger-monitoring studies explain why this
+view is useful, as well as why occlusion and variable lighting remain
+difficult~\cite{scuthead2018,pmof2026}. Low-score association can sustain a
+track through weak detections~\cite{bytetrack2022}. The application gap is
+confirming physical passage when a covered head is briefly hidden, two
+people are close together, or an object such as a strap follows a
+plausible path. Our doorway geometry and event checks address that
+decision explicitly.
+
+\item \textbf{Bandwidth and latency of onboard video streaming.}
+The edge ITS literature discusses placing delay-sensitive processing near the
+data source to reduce dependence on wide-area transfer~\cite{arthurs2022}.
+For a bus, the deployment question is what can still be measured while the
+uplink is intermittent. Sending count events and keeping vision on the
+device avoids a continuous video uplink. The offline CPU release targets
+the Pi, and host measurements characterize its processing cost.
+
+\item \textbf{Mixed-traffic ETA drift and incomplete route geometry.}
+Studies in Indian cities model running times from observed travel and show the
+importance of route-specific behaviour~\cite{vanajakshi2009,achar2020,paliwal2019}.
+Delhi OTD warns that its published stop times are rough constant-speed
+estimates, and its documentation does not list
+\texttt{shapes.txt}~\cite{otd_docs}. A predictor must handle both constraints:
+use credible geometry when available, distinguish observed dwell from
+in-link delay, and identify an approximate schedule response as such.
+
+\item \textbf{Sequence leakage and crossing-level reproducibility.}
+Video counting and overhead benchmarks illustrate the importance of
+preserving the relationship between frames and recording
+sequences~\cite{fdst2019,pmof2026}. Our split audit found shared source-video
+groups even after exact byte duplicates had been removed. Image-level
+detection scores therefore need to be accompanied by sequence-aware tests
+and matched direction events. A reproducible crossing test fixes the
+geometry, retains source frame numbers, and records misses and extras
+against an independent annotation. A reversed clip checks direction handling on the same trajectories.
+The external alighting clip tests transfer to a different camera view.
+
+\item \textbf{Fragmented tooling across the three portal roles.}
+Existing platforms show relevant parts of the delivery model. OneBusAway
+provides passenger information, while the Delhi Transport Stack describes
+fleet tracking and tools for agencies~\cite{onebusaway,chartr_stack}.
+For a small deployment the gap is a shared operating record across
+Passenger, Driver and Authority views. The rider needs a stop-specific
+countdown, Driver staff need a way to correct the count, and Authority staff
+need update ages and a fleet view. Without a common contract those
+screens can disagree about the same bus even when they receive the
+same underlying number.
+\end{enumerate}
+
+\vspace{12pt}
+\sech{1.4 Problem Definition and Scope}
+\nopagebreak[4]
+
+The project addresses stop-level bus tracking, arrival prediction and
+onboard passenger counting for a prototype fleet. Its inputs are
+timestamped GNSS or GTFS-RT positions, a static route catalogue and
+doorway crossing observations. Its outputs are a vehicle position
+with update age, predicted arrivals at upcoming stops with a source and
+validity status, and an independently timed count that staff can reconcile.
+
+The capstone delivers the RGB doorway counter, optional density-assisted
+event checks, local JSON and MQTT output, an offline ARM64 release and the
+compiled BusFlow frontend. The system architecture defines GNSS uploads,
+Delhi OTD ingestion, route-constrained matching, dual Kalman estimation and
+the occupancy bridge to \texttt{/telemetry/occupancy}. The evaluation uses
+recorded video, automated tests, host runtime measurements and build
+artifacts. The pilot assumes a calibrated doorway
+and a known starting count. Each additional boarding point requires
+instrumentation or a separate reconciliation process to estimate whole-bus
+occupancy. Fare collection, automated dispatch and passenger
+identification are outside the prototype scope.
+
+\vspace{12pt}
+\sech{1.5 Assumptions and Constraints}
+\nopagebreak[4]
+
+Table~\ref{tab:assumptions_constraints} summarizes the conditions under
+which the pilot can produce an interpretable location, arrival estimate
+and count.
+
+\begin{table}[htbp]
+\centering
+\fontsize{10}{11.5}\selectfont
+\renewcommand{\arraystretch}{1.18}
+\refstepcounter{table}\label{tab:assumptions_constraints}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Pilot assumptions and constraints}
+TABLE~\ref{tab:assumptions_constraints}: Pilot assumptions and constraints\par
+\vspace{4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Area} & \textbf{Assumption} & \textbf{Constraint or engineering response}\\ \hline
+Camera and doorway & The overhead camera is fixed, and the full
+threshold is in view at the calibrated resolution. &
+Recalibrate after a change in mount or resolution. Occlusion and poor
+light can break trajectories.\\ \hline
+Passenger count & The initial count is known, and passengers pass through
+the monitored doorway during the pilot. &
+Missed events accumulate. Staff reconciliation or a safe reset is
+needed to recover the count.\\ \hline
+Position and identity & Fixes have a usable time and a registered bus or
+feed-scoped identity. &
+Delayed fixes and duplicate snapshots must preserve the latest live
+state. Source changes require an explicit identity mapping.\\ \hline
+Trip geometry & The active trip can be tied to an ordered stop pattern and
+validated shape or approved alignment. &
+Missing geometry or an unresolved pattern limits display to position and
+any applicable labelled schedule fallback.\\ \hline
+Mobile uplink & Connectivity returns after outages, and the collector
+has authorized OTD access. &
+The telemetry contract specifies a bounded GNSS upload queue and separate age checks for
+positions and occupancy.\\ \hline
+Onboard compute & A Pi 4 or 5 runs the target 64-bit OS and can access the
+selected USB or CSI camera. &
+The compute and power budgets govern capture rate, cooling and sustained
+operation in the vehicle.\\ \hline
+\end{tabularx}
+\end{table}
+
+\vspace{12pt}
+\sech{1.6 Standards}
+\nopagebreak[4]
+
+\textbf{Transit exchange.} The route catalog uses GTFS Schedule for stops, trips,
+service calendars, stop times and shapes where supplied. Delhi positions
+enter through the GTFS Realtime Protocol Buffers format, with observation
+time kept distinct from feed time for freshness and
+deduplication~\cite{gtfs_schedule,gtfs_rt,gtfs_rt_bp}.
+
+\textbf{Satellite fixes and service interfaces.} The receiver adapter can
+read the \texttt{gpsd} time-position-velocity message, with WGS-84
+coordinates in degrees, UTC fix time and ground speed in metres per
+second~\cite{gpsd_json}. The portal uses REST over HTTP with JSON payloads
+and Socket.IO for asynchronous updates. The edge runtime supports MQTT
+publish/subscribe for count telemetry. The gateway interface connects those
+messages to the backend occupancy API.
+
+\textbf{Mapping and licensing.} Leaflet's CARTO basemap credits both
+OpenStreetMap contributors and CARTO, and the OpenStreetMap fallback
+credits its contributors~\cite{osm_license}. The pilot ZIP includes the
+Ultralytics AGPL-3.0 license notice for the YOLOv8-derived
+component~\cite{yolov8}. Each dataset and clip carries its own terms.
+Training and evaluation provenance are recorded separately from the rights
+needed to redistribute footage, annotations or weights.
+
+\textbf{Security guidance.} NIST Cybersecurity Framework 2.0 informs
+operational risk management, and the OWASP API Security Top 10 informs
+the application design for access control, input validation and bounded
+resource use~\cite{nist_csf,owasp_api}. The security architecture places the Delhi feed key on the server,
+binds device identity to fleet records and assigns authorization of
+role-specific actions to the server.
+
+\vspace{12pt}
+\sech{1.7 Objectives}
+\nopagebreak[4]
+
+\begin{enumerate}
+\item[\textbf{O1}] Acquire live onboard GNSS positions and define a common ingestion
+contract with authorized Delhi OTD vehicle observations.
+\item[\textbf{O2}] Develop a stop-specific ETA methodology using route-constrained
+map-matching, spatial Kalman pace updates and explicit dwell and fallback
+rules.
+\item[\textbf{O3}] Train a head-only RGB YOLOv8n detector and combine ByteTrack-style
+association with a doorway state machine for directional counting.
+\item[\textbf{O4}] Package the selected ONNX model and camera runtime for offline
+installation on Raspberry Pi ARM64.
+\item[\textbf{O5}] Define NestJS/PostgreSQL services with optional Redis
+for vehicle, route, trip, occupancy and operational records, including
+position and count telemetry contracts.
+\item[\textbf{O6}] Build the Passenger, Driver and Authority portals in
+BusFlow using shared fleet data and role-specific workflows.
+\item[\textbf{O7}] Evaluate the prototype with dataset audits, event-level video replay,
+ONNX parity, automated tests, host benchmarks, deployment package
+verification and a production frontend build.
+\end{enumerate}
+
+Table~\ref{tab:obj_validation} traces these objectives to the available
+evaluation evidence.
+
+\vspace{12pt}
+\sech{1.8 Methodology Used}
+\nopagebreak[4]
+
+\begin{enumerate}
+\item \textbf{Define the inputs and outputs.} Identify the decisions made
+by each role and specify the timestamp, source and units required for a
+position, ETA and count.
+\item \textbf{Prepare and audit the vision data.} Separate head labels
+from full-body labels, inspect hard examples and preserve negative
+examples. Audit exact duplicates and related source-video groups so
+held-out image results can be interpreted correctly.
+\item \textbf{Develop and compare counter variants.} Train head detectors,
+lock the overhead gate, associate detections across frames and compare
+recorded events against a manually reviewed reference. Use forward, empty
+and reversed replays to isolate event logic and compare optional density
+checks on the same evidence.
+\item \textbf{Export and package.} Export v6 to ONNX, compare event frames
+with PyTorch on the host, smoke-test the runtime and assemble the ARM64
+ZIP with its profile, scripts and pinned offline wheels.
+\item \textbf{Define the tracking and ETA path.} Normalize observations from both
+sources, resolve a directed route pattern and use credible along-route
+progress and stop events to update running pace. Give each forecast a
+validity mode and expiry.
+\item \textbf{Verify the client and edge release.} Build BusFlow against the REST and
+Socket.IO contract, run the automated edge suite, benchmark host inference
+and verify the offline package hashes.
+\end{enumerate}
+
+\vspace{12pt}
+\sech{1.9 Project Outcomes and Deliverables}
+\nopagebreak[4]
+
+\textbf{Verified prototype artifacts.} The vision deliverables include the
+head-only v6 pilot checkpoint, the v7 research checkpoint, the calibrated
+counter, event logs and controlled replays. On the 1,499-frame overhead
+regression clip, PyTorch v6 and the packaged ONNX export recorded the same
+six boarding frames, zero exits and a final count of six from an empty
+start. The packaged runtime passed its blank-video smoke test on the host.
+The evaluation recorded 83 passing automated edge tests. On the scored
+prefix of the external clip, the v6 head model recovered zero of five
+independently labelled exits. The BusFlow production build succeeded, and
+the archived captures show the three portal views.
+
+\textbf{Deployment and integration artifacts.} The hash-verified Raspberry
+Pi ARM64 ZIP contains the ONNX detector, offline wheels, launcher and
+device test procedure. The integration artifacts define the GNSS and
+Delhi OTD input contract, metric route matching, dual Kalman ETA
+estimation, occupancy gateway and shared bus snapshot.
+
+\vspace{12pt}
+\sech{1.10 Novelty of Work}
+\nopagebreak[4]
+
+A calibrated finite gate turns an observed head trajectory into a directional
+event. The density ablation showed the cost of adding a stricter check. It
+rejected a false strap crossing but also dropped a weak crossing on the
+reversed replay. The offline ARM64 package uses the v6 detector and the
+discrete gate, with density validation available for research.
+
+For a one-bus cold start, spatial Kalman prediction combines approved
+geometry, configured pace and dwell, and credible fixes. The bus record
+keeps ETA and occupancy independently timed, so a doorway update
+preserves the age and validity of the latest stop forecast.
+\par
+\endgroup

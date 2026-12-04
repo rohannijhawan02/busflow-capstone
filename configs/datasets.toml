@@ -1,0 +1,49 @@
+[[datasets]]
+key = "scut_head"
+module = "detection"
+path = "data/raw/scut_head"
+
+[[datasets]]
+key = "bus_people_head_good"
+module = "detection"
+path = "data/raw/bus_people_head_good"
+
+[[datasets]]
+key = "bus_counter"
+module = "detection"
+path = "data/raw/bus_counter"
+
+[[datasets]]
+key = "busph_2"
+module = "detection"
+path = "data/raw/busph_2"
+
+[[datasets]]
+key = "hihi159753"
+module = "detection"
+path = "data/raw/hihi159753"
+
+[[datasets]]
+key = "bus_passenger_mask_rcnn"
+module = "detection"
+path = "data/raw/bus_passenger_mask_rcnn"
+
+[[datasets]]
+key = "fdst"
+module = "density"
+path = "data/raw/fdst"
+
+[[datasets]]
+key = "chokepoint"
+module = "reid"
+path = "data/raw/chokepoint"
+
+[[datasets]]
+key = "chelkatun_overhead"
+module = "reid"
+path = "data/raw/chelkatun_overhead"
+
+[[datasets]]
+key = "kentkart_passenger_detection"
+module = "reid"
+path = "data/raw/kentkart_passenger_detection"

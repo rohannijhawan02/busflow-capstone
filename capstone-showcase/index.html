@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BusFlow — Smart Bus Monitoring &amp; Occupancy Intelligence | CPG 2026-50</title>
+    <link rel="stylesheet" href="/src/styles/fonts.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="webgl-canvas"></canvas>
+
+      <!-- Top-left Route Progress Bar -->
+      <header id="route-hud" class="hud-top-left" aria-label="Slide Progress">
+        <div class="route-pill">
+          <span class="route-badge">CPG 2026-50</span>
+          <span id="slide-counter" class="route-counter">STOP 01 / 17</span>
+          <span id="slide-section-name" class="route-section">Title Fake-Out</span>
+        </div>
+        <div class="route-track" id="route-track">
+          <div class="route-track-fill" id="route-track-fill"></div>
+          <div class="route-bus-icon" id="route-bus-icon" title="Click to jump to Map (G)">🚌</div>
+        </div>
+      </header>
+
+      <!-- Top-right Mode Badges (Auto-Play / Video Title / Mute / Notes) -->
+      <div id="mode-hud" class="hud-top-right">
+        <button id="btn-map" class="hud-btn" title="Jump to Transit Map (G)">🗺 Map (G)</button>
+        <button id="btn-autoplay" class="hud-btn" title="Toggle Auto-Play (A)">▶ Auto (A)</button>
+        <button id="btn-notes" class="hud-btn" title="Speaker Notes (N)">📝 Notes (N)</button>
+        <button id="btn-mute" class="hud-btn" title="Mute/Unmute SFX (M)">🔊 SFX (M)</button>
+        <button id="btn-fullscreen" class="hud-btn" title="Fullscreen (F)">⛶ (F)</button>
+      </div>
+
+      <!-- ?videoTitle=1 10-second Rubric Overlay -->
+      <div id="video-title-banner" class="video-title-banner hidden">
+        <span class="vt-dot"></span>
+        <span id="video-title-timer">TITLE CARD HOLD · 10.0s</span>
+      </div>
+
+      <!-- Interactive Slide Controls Dock (bottom-left) -->
+      <aside id="slide-controls-dock" class="hud-bottom-left"></aside>
+
+      <!-- Bottom-right Navigation Hint -->
+      <div id="nav-hint" class="hud-bottom-right">
+        <button id="btn-prev" class="nav-arrow" aria-label="Previous slide">←</button>
+        <span id="nav-hint-text">← Back · → Read and continue</span>
+        <button id="btn-next" class="nav-arrow" aria-label="Advance presentation">→</button>
+      </div>
+
+      <!-- Speaker Notes Drawer (N) -->
+      <aside id="notes-drawer" class="notes-drawer hidden" aria-label="Speaker Notes">
+        <div class="notes-header">
+          <div>
+            <div class="notes-kicker">10–12 MIN EVALUATION SCRIPT</div>
+            <h2 id="notes-slide-title">Slide 1</h2>
+          </div>
+          <div class="notes-meta">
+            <span id="notes-timing">0:00 – 0:40</span>
+            <button id="notes-close" class="hud-btn">✕</button>
+          </div>
+        </div>
+        <div id="notes-body" class="notes-body"></div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

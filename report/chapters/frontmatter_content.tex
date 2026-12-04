@@ -1,0 +1,160 @@
+% Input once in main.tex. Keep the template's \pghead calls, page breaks,
+% and Roman page numbering. Place the Body macros after their headings.
+% Use \AbbreviationRows after the opening \hline of the template's tabular.
+% Scope \fontsize{10}{11.5}\selectfont and \arraystretch=1.10 around that table.
+
+\newcommand{\AbstractBody}{%
+\begingroup
+\setlength{\emergencystretch}{3em}%
+In Indian urban transit systems, mixed traffic and variable stop dwell make bus
+arrivals hard to predict. Riders waiting at a stop often have little idea
+when the next bus will reach them or how crowded it will be. BusFlow
+brings vehicle location, stop-specific arrival estimates and onboard
+occupancy into a shared view for passengers and transit staff.
+
+\vspace{8pt}
+The four-layer architecture starts with an onboard Raspberry Pi ARM64
+vision module. A head-only YOLOv8n ONNX model, ByteTrack-style association
+and a finite doorway state machine produce compact MQTT/JSON count
+telemetry without streaming video. Onboard GNSS and Delhi Open Transit Data
+provide the position inputs. The external feed pairs GTFS Realtime
+\texttt{VehiclePositions.pb} with static GTFS. In the central
+NestJS/PostgreSQL backend architecture, with Redis for shared latest state,
+a route-constrained metric map matcher feeds a time-domain Kalman filter
+for progress and a spatial Kalman filter for running pace. BusFlow presents
+the resulting service data through role-scoped React~18 and Leaflet
+portals for Passenger, Driver and Authority users.
+
+\vspace{8pt}
+The end-semester evaluation recorded 83 passing automated tests and
+PyTorch-to-ONNX parity at the crossing-event level. It also measured
+inference speed on the host, verified the hashes of the offline ARM64
+deployment package and produced a Vite production build. Local processing
+and count-only telemetry support privacy by limiting the transfer of
+passenger imagery. The same design reduces reliance on sustained mobile
+bandwidth, and modest onboard hardware supports incremental fleet
+deployment.\par
+\endgroup
+}
+
+\newcommand{\DeclarationIntro}{%
+\noindent We hereby declare that the design principles and working prototype
+of the project entitled \textbf{Smart Bus Monitoring and Camera-Based
+Occupancy Intelligence System} are an authentic record of
+the work carried out by our group, \textbf{CPG 2026-50}, in the Computer
+Science and Engineering Department, Thapar Institute of Engineering and
+Technology, Patiala, under the guidance of Dr.\ Sumit Kumar Aggarwal and
+Dr.\ Jyoti Maggu. We are BE Fourth Year, COE/ECE students, and the work was
+carried out during the 6th and 7th Semesters (January--December 2026).\par
+}
+
+\newcommand{\CapstoneSignatureTable}{%
+\noindent
+{\fontsize{10}{11.5}\selectfont
+\renewcommand{\arraystretch}{1.15}%
+\begin{tabularx}{\linewidth}{|>{\centering\arraybackslash}p{0.27\linewidth}|X|>{\centering\arraybackslash}p{0.25\linewidth}|}
+\hline
+\textbf{Roll No.} & \multicolumn{1}{c|}{\textbf{Name}} & \textbf{Signature}\\ \hline
+102306045 & Yash Agarwal & \rule[-9pt]{0pt}{26pt} \\ \hline
+102353005 & Manthan Jain & \rule[-9pt]{0pt}{26pt} \\ \hline
+102303203 & Rohan Nijhawan & \rule[-9pt]{0pt}{26pt} \\ \hline
+102303618 & Piyush Raj & \rule[-9pt]{0pt}{26pt} \\ \hline
+\end{tabularx}\par}%
+}
+
+\newcommand{\DeclarationBody}{%
+\DeclarationIntro
+\vspace{35pt}
+\noindent Date:\par
+
+\vspace{42pt}
+\CapstoneSignatureTable
+
+\vspace{44pt}
+\noindent{\itshape Counter Signed By:}\par
+
+\vspace{14pt}
+\noindent
+{\fontsize{10}{11.5}\selectfont
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+Mentor: & Co-Mentor:\\[26pt]
+Dr.\ Sumit Kumar Aggarwal & Dr.\ Jyoti Maggu\\[8pt]
+Assistant Professor & Assistant Professor\\
+Computer Science \& Engineering Department & Computer Science \& Engineering Department\\
+TIET, Patiala & TIET, Patiala\\
+\end{tabularx}\par}%
+}
+
+\newcommand{\AcknowledgementText}{%
+\begingroup
+\setlength{\emergencystretch}{3em}%
+\noindent We thank our mentor, Dr.\ Sumit Kumar Aggarwal, and our co-mentor,
+Dr.\ Jyoti Maggu, for guiding us through the two semesters of this project.
+Their questions helped us turn a broad idea about bus monitoring into parts
+we could build and test. We especially appreciated their insistence that
+we explain what a recorded run established and what would still need to be
+checked on a bus.\par
+
+\vspace{10pt}
+\noindent We are grateful to Dr.\ Neeraj Kumar, Head of the Computer Science
+and Engineering Department, and to the department's faculty and staff for
+supporting the capstone. We also thank our friends for taking time to hear
+us work through problems and for telling us when a demonstration or
+explanation was difficult to follow.\par
+
+\vspace{10pt}
+\noindent Our families gave us patience and encouragement through long
+training runs, revisions and deadlines. We are grateful for the time and
+space they gave us to see the work through.\par
+\endgroup
+}
+
+\newcommand{\AcknowledgementBody}{%
+\AcknowledgementText
+\vspace{40pt}
+\noindent Date:\par
+
+\vspace{26pt}
+\CapstoneSignatureTable
+}
+
+\newcommand{\AbbreviationRows}{%
+\textbf{AI} & Artificial Intelligence\\ \hline
+\textbf{API} & Application Programming Interface\\ \hline
+\textbf{AVL} & Automatic Vehicle Location\\ \hline
+\textbf{CLAHE} & Contrast-Limited Adaptive Histogram Equalization\\ \hline
+\textbf{CNN} & Convolutional Neural Network\\ \hline
+\textbf{CPG} & Capstone Project Group\\ \hline
+\textbf{CPU} & Central Processing Unit\\ \hline
+\textbf{CSI} & Camera Serial Interface\\ \hline
+\textbf{DL} & Deep Learning\\ \hline
+\textbf{eKYC} & Electronic Know Your Customer\\ \hline
+\textbf{ETA} & Estimated Time of Arrival\\ \hline
+\textbf{FPS} & Frames per Second\\ \hline
+\textbf{GNSS} & Global Navigation Satellite System\\ \hline
+\textbf{GPS} & Global Positioning System\\ \hline
+\textbf{GTFS} & General Transit Feed Specification\\ \hline
+\textbf{GTFS-RT} & General Transit Feed Specification Realtime\\ \hline
+\textbf{HUD} & Heads-Up Display\\ \hline
+\textbf{IoU} & Intersection over Union\\ \hline
+\textbf{ITS} & Intelligent Transportation Systems\\ \hline
+\textbf{JSON} & JavaScript Object Notation\\ \hline
+\textbf{KF} & Kalman Filter\\ \hline
+\textbf{MAE} & Mean Absolute Error\\ \hline
+\textbf{mAP} & Mean Average Precision\\ \hline
+\textbf{MQTT} & Message Queuing Telemetry Transport\\ \hline
+\textbf{NMS} & Non-Maximum Suppression\\ \hline
+\textbf{ONNX} & Open Neural Network Exchange\\ \hline
+\textbf{OSM} & OpenStreetMap\\ \hline
+\textbf{OTD} & Open Transit Data\\ \hline
+\textbf{OWASP} & Open Worldwide Application Security Project\\ \hline
+\textbf{REST} & Representational State Transfer\\ \hline
+\textbf{RGB} & Red, Green and Blue\\ \hline
+\textbf{RMSE} & Root Mean Square Error\\ \hline
+\textbf{SDG} & Sustainable Development Goal\\ \hline
+\textbf{SRS} & Software Requirements Specification\\ \hline
+\textbf{UI} & User Interface\\ \hline
+\textbf{UML} & Unified Modeling Language\\ \hline
+\textbf{WP} & Washington Accord Complex Engineering Problem Attribute\\ \hline
+\textbf{YOLO} & You Only Look Once\\ \hline
+}

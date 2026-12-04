@@ -1,0 +1,42 @@
+\begin{tikzpicture}[
+  x=2cm, y=-1cm, line width=.4pt,
+  participant/.style={draw, fill=black!6, minimum width=1.88cm,
+    minimum height=.66cm, align=center, inner sep=2pt, font=\rmfamily\bfseries\scriptsize},
+  lifeline/.style={densely dashed, line width=.3pt},
+  message/.style={-{Latex[length=2mm,width=1.35mm]}},
+  label text/.style={fill=white, align=center, inner sep=1.4pt, font=\rmfamily\scriptsize},
+  note/.style={draw, fill=white, align=left, inner sep=4pt, font=\rmfamily\scriptsize}
+]
+  \node[participant] (p0) at (0,0) {Overhead\\camera};
+  \node[participant] (p1) at (1,0) {Frame\\preprocess};
+  \node[participant] (p2) at (2,0) {YOLOv8n\\ONNX};
+  \node[participant] (p3) at (3,0) {ByteTrack-style\\association};
+  \node[participant] (p4) at (4,0) {Doorway state\\machine};
+  \node[participant] (p5) at (5,0) {Temporal\\density gate};
+  \node[participant] (p6) at (6,0) {Telemetry\\publisher};
+  \node[participant] (p7) at (7,0) {Backend /\\dashboards};
+  \foreach \i in {0,...,7} {
+    \draw[lifeline] (p\i.south) -- (\i,8.00);
+  }
+
+  \draw[message] (0,.99) -- node[label text,above,yshift=1.4pt] {Decoded frame} (1,.99);
+  \draw[message] (1,1.56) -- node[label text,above,yshift=1.4pt] {Letterbox + RGB tensor} (2,1.56);
+  \draw[message] (2,2.13) -- node[label text,above,yshift=1.4pt] {Class-0 head boxes} (3,2.13);
+  \draw[message] (3,2.70) -- node[label text,above,yshift=1.4pt] {Observed IDs + centroids} (4,2.70);
+  \draw[message] (4,3.24) -- (4.16,3.24) -- node[label text,right]
+    {Finite gate crossing + two opposite-side observations} (4.16,3.48) -- (4,3.48);
+  \draw[message,dashed] (4,3.98) -- node[label text,above,yshift=1.4pt] {Candidate \texttt{IN} / \texttt{OUT}} (5,3.98);
+  \draw[message,dashed] (5,4.55) -- node[label text,above,yshift=1.4pt] {Optional event approval} (4,4.55);
+  \draw[message] (4,5.12) -- node[label text,above,yshift=1.4pt]
+    {Accepted counts (spatial gate by default)} (6,5.12);
+  \draw[message] (6,5.60) -- (5.84,5.60) --
+    node[label text,left,align=right] {Accumulate 1\,s\\\texttt{JSON} interval} (5.84,5.88) -- (6,5.88);
+  \draw[message,dashed] (6,6.92) -- node[label text,above,yshift=1.4pt]
+    {MQTT / stdout $\to$ bridge $\to$ HTTP\\(occupancy handoff)} (7,6.92);
+  \node[label text,left,align=right] at (6.96,7.48)
+    {\texttt{POST /telemetry/occupancy}\\Bus snapshots $\to$ dashboards};
+
+  \node[note,text width=15.5cm] at (3.5,8.42)
+    {Optional gate uses $\geq 0.25$ current head mass or $\geq 2$ supporting
+     observed boxes for the same valid ID in the last 12 source frames.};
+\end{tikzpicture}

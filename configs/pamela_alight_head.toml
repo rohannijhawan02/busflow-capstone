@@ -1,0 +1,26 @@
+# Official PAMELA train-laboratory alighting preview, 352x288.
+# Calibrated head gate; this is not a bus deployment profile.
+[geometry]
+frame_width = 352
+frame_height = 288
+zone_x1 = 50
+zone_x2 = 310
+zone_y1 = 140
+zone_y2 = 160
+interior_side = "above"
+
+[model]
+input_width = 640
+input_height = 640
+confidence_threshold = 0.20
+detection_target = "head"
+
+[tracking]
+min_box_size = 10
+min_hits = 2
+track_high_threshold = 0.25
+track_low_threshold = 0.15
+new_track_threshold = 0.25
+
+[density]
+validator_enabled = false

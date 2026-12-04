@@ -1,0 +1,13 @@
+{
+  "video": "data/external_videos/CODECRAFTERS24_video.mp4",
+  "annotation_method": "Manual visual review of these five original RGB frames. They show an empty indoor floor, chair and wall, with no visible people.",
+  "used_for_training": false,
+  "scope": "Five unseen-source negative frames; this is not a bus or an entire-video manual annotation.",
+  "full_frames": [
+    {"frame": 0, "boxes": []},
+    {"frame": 136, "boxes": []},
+    {"frame": 272, "boxes": []},
+    {"frame": 408, "boxes": []},
+    {"frame": 544, "boxes": []}
+  ]
+}

@@ -1,0 +1,189 @@
+\begin{tikzpicture}[
+    font=\footnotesize, line width=.55pt, rounded corners=0pt, outer sep=0pt,
+    classhead/.style={draw=black, fill=#1, align=center, inner sep=0pt,
+      minimum width=5.05cm, minimum height=.73cm},
+    attributes/.style={draw=black, fill=white, align=left, text width=4.75cm,
+      inner xsep=.15cm, inner ysep=4pt},
+    operations/.style={draw=black, fill=white, inner sep=0pt,
+      minimum width=5.05cm, minimum height=.14cm},
+    rolepart/.style={draw=black, fill=white, inner sep=0pt, minimum width=2.35cm, minimum height=.11cm},
+    role/.style={draw=black, fill=black!4, minimum width=2.35cm, minimum height=.55cm}
+  ]
+  \node[role] (passenger) at (0,0) {\textbf{\texttt{Passenger}}};
+  \node[role] (driver) at (5.55,0) {\textbf{\texttt{Driver}}};
+  \node[role] (authority) at (11.10,0) {\textbf{\texttt{Authority}}};
+
+  % The source contracts define attributes. Their operation compartments are empty.
+
+  \node[classhead=black!4, anchor=north] (user-head) at (0,-1.38) {{\scriptsize\guillemotleft client contract\guillemotright}\\\textbf{\texttt{User}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (user-fields) at (user-head.south) {
+    \texttt{id}: string\\
+    \texttt{role}: string\\
+    \texttt{aadhaarMasked}: string\\
+    \texttt{digilockerId?}: string \textbar{} null
+  };
+  \node[operations, anchor=north] (user-ops) at (user-fields.south) {};
+  \node[fit=(user-head)(user-ops), inner sep=0pt] (user) {};
+
+  \node[classhead=black!7, anchor=north] (snapshot-head) at (5.55,-1.38) {\textbf{\texttt{BusSnapshot}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (snapshot-fields) at (snapshot-head.south) {
+    \textit{Current client fields}\\
+    \texttt{id, routeId, lastUpdated}: string\\
+    \texttt{lat, lng, eta, occupancy}: number\\
+    \texttt{speed?}: number\\
+    \texttt{nextStopName?}: string \textbar{} null\\
+    \textit{Extended v2 fields}\\
+    \texttt{revision}: number\\
+    \texttt{tripInstanceId}: string \textbar{} null\\
+    \texttt{routePatternId,}\\
+    \texttt{geometryRevision}: string\\
+    \texttt{observedAt, generatedAt,}\\
+    \texttt{validUntil}: UTC\\
+    \texttt{positionSource, positionStatus,}\\
+    \texttt{etaMode}: enum\\
+    \texttt{etaReason}: string \textbar{} null\\
+    \texttt{alongM, nextStopSequence}:\\
+    \quad number \textbar{} null\\
+    \texttt{upcomingStops}: \texttt{StopArrival[]}\\
+    \texttt{speedMps?, bearingDeg?}: number
+  };
+  \node[operations, anchor=north] (snapshot-ops) at (snapshot-fields.south) {};
+  \node[fit=(snapshot-head)(snapshot-ops), inner sep=0pt] (snapshot) {};
+
+  \node[classhead=black!4, anchor=north] (alert-head) at (11.10,-1.38) {{\scriptsize\guillemotleft client contract\guillemotright}\\\textbf{\texttt{EmergencyAlertRow}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (alert-fields) at (alert-head.south) {
+    \texttt{id, busId, routeId}: string\\
+    \texttt{message, severity, status}: string\\
+    \texttt{lat, lng}: number\\
+    \texttt{createdAt}: string
+  };
+  \node[operations, anchor=north] (alert-ops) at (alert-fields.south) {};
+  \node[fit=(alert-head)(alert-ops), inner sep=0pt] (alert) {};
+
+  \node[classhead=black!4, anchor=north] (stop-head) at (0,-4.52) {{\scriptsize\guillemotleft client contract\guillemotright}\\\textbf{\texttt{RouteStopPoint}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (stop-fields) at (stop-head.south) {
+    \texttt{id, name, routeCode}: string\\
+    \texttt{lat, lng, sequence}: number
+  };
+  \node[operations, anchor=north] (stop-ops) at (stop-fields.south) {};
+  \node[fit=(stop-head)(stop-ops), inner sep=0pt] (stop) {};
+
+  \node[classhead=black!7, anchor=north, below=.35cm of stop-ops.south] (pattern-head) {{\scriptsize\guillemotleft design identity\guillemotright}\\\textbf{\texttt{RoutePattern}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (pattern-fields) at (pattern-head.south) {
+    \texttt{feedVersion, agency, route}:\\
+    \quad identifier\\
+    \texttt{direction}: identifier\\
+    ordered stop occurrences: sequence\\
+    \texttt{geometryRevision}: identifier
+  };
+  \node[operations, anchor=north] (pattern-ops) at (pattern-fields.south) {};
+  \node[fit=(pattern-head)(pattern-ops), inner sep=0pt] (pattern) {};
+
+  \node[classhead=black!7, anchor=north, below=.35cm of pattern-ops.south] (trip-head) {{\scriptsize\guillemotleft design identity\guillemotright}\\\textbf{\texttt{TripInstance}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (trip-fields) at (trip-head.south) {
+    \texttt{agencyKey, feedKey, tripId}:\\
+    \quad identifier\\
+    service date: date\\
+    start time: time when needed
+  };
+  \node[operations, anchor=north] (trip-ops) at (trip-fields.south) {};
+  \node[fit=(trip-head)(trip-ops), inner sep=0pt] (trip) {};
+
+  \node[classhead=black!7, anchor=north, below=.35cm of trip-ops.south] (pace-head) {{\scriptsize\guillemotleft design filter variables\guillemotright}\\\textbf{\texttt{SpatialPaceState}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (pace-fields) at (pace-head.south) {
+    $r_i$: residual (s/m)\\
+    $P_i$: variance ((s/m)$^2$)\\
+    $m_i$: reference pace (s/m)
+  };
+  \node[operations, anchor=north] (pace-ops) at (pace-fields.south) {};
+  \node[fit=(pace-head)(pace-ops), inner sep=0pt] (pace) {};
+
+  \node[classhead=black!7, anchor=north, below=.38cm of snapshot-ops.south] (gps-head) {{\scriptsize\guillemotleft normalized design observation\guillemotright}\\\textbf{\texttt{GpsObservation}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (gps-fields) at (gps-head.south) {
+    \texttt{agencyKey, feedKey, vehicleKey}:\\
+    \quad string\\
+    \texttt{source}: \texttt{onboard \textbar{} delhi\_otd}\\
+    \texttt{sourceVehicleId, eventId}: string\\
+    \texttt{lat, lon}: number\\
+    \texttt{speedMps, bearingDeg, accuracyM}:\\
+    \quad number?\\
+    \texttt{observedAt, receivedAt,}\\
+    \texttt{feedGeneratedAt}: UTC\\
+    \texttt{tripId, routeId, directionId}:\\
+    \quad identifier?\\
+    \texttt{startDate, startTime}: date / time?\\
+    \texttt{scheduleRelationship}: enum?\\
+    \texttt{stopIdHint}: identifier?\\
+    \texttt{stopSequenceHint}: number?\\
+    \texttt{stopStatusHint}: enum?\\
+    \texttt{timeQuality}: \texttt{trusted \textbar{} feed\_proxy}
+  };
+  \node[operations, anchor=north] (gps-ops) at (gps-fields.south) {};
+  \node[fit=(gps-head)(gps-ops), inner sep=0pt] (gps) {};
+
+  \node[classhead=black!10, anchor=north] (occupancy-head) at (11.10,-4.52) {{\scriptsize\guillemotleft edge JSON\guillemotright}\\\textbf{\texttt{OccupancyPayload}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (occupancy-fields) at (occupancy-head.south) {
+    \texttt{entered, exited, net\_delta}: int\\
+    \texttt{entered\_total, exited\_total}: int\\
+    \texttt{occupancy, active\_tracks}: int\\
+    \texttt{mode}: str\\
+    \texttt{doorway\_mass, estimated\_people}:\\
+    \quad float\\
+    \texttt{vertical\_flow\_pixels}: float\\
+    \texttt{density\_visible\_people}: float\\
+    \texttt{density\_inward\_flow\_pixels}: float\\
+    \texttt{density\_inflow, density\_outflow}:\\
+    \quad float\\
+    \texttt{density\_flow\_available}: bool\\
+    \texttt{density\_entered\_estimate}: float\\
+    \texttt{density\_exited\_estimate}: float
+  };
+  \node[operations, anchor=north] (occupancy-ops) at (occupancy-fields.south) {};
+  \node[fit=(occupancy-head)(occupancy-ops), inner sep=0pt] (occupancy) {};
+
+  \node[classhead=black!10, anchor=north, below=.38cm of occupancy-ops.south] (track-head) {{\scriptsize\guillemotleft runtime \texttt{\_TrackCountState}\guillemotright}\\\textbf{\texttt{TrackState}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (track-fields) at (track-head.south) {
+    \texttt{origin, spawn\_hint,}\\
+    \texttt{observations}: int\\
+    \texttt{origin\_point}:\\
+    \quad \texttt{tuple[float, float] \textbar{} None}\\
+    \texttt{spawn\_point}:\\
+    \quad \texttt{tuple[float, float] \textbar{} None}\\
+    \texttt{saw\_zone}: bool\\
+    \texttt{candidate, candidate\_frames,}\\
+    \texttt{last\_seen}: int
+  };
+  \node[operations, anchor=north] (track-ops) at (track-fields.south) {};
+  \node[fit=(track-head)(track-ops), inner sep=0pt] (track) {};
+
+  \node[classhead=black!7, anchor=north, below=.38cm of track-ops.south] (arrival-head) {{\scriptsize\guillemotleft entry in \texttt{BusSnapshot.upcomingStops}\guillemotright}\\\textbf{\texttt{StopArrival}}};
+  \node[attributes, anchor=north, font=\fontsize{7.5}{9}\selectfont] (arrival-fields) at (arrival-head.south) {
+    \texttt{stopId, stopName}: string\\
+    \texttt{stopSequence}: number\\
+    \texttt{arrivalAt}: UTC \textbar{} null\\
+    \texttt{etaSeconds}: integer \textbar{} null\\
+    \texttt{stopStatus}: enum
+  };
+  \node[operations, anchor=north] (arrival-ops) at (arrival-fields.south) {};
+  \node[fit=(arrival-head)(arrival-ops), inner sep=0pt] (arrival) {};
+
+  \foreach \role in {passenger,driver,authority} {
+    \node[rolepart, anchor=north] (\role-attributes) at (\role.south) {};
+    \node[rolepart, anchor=north] (\role-operations) at (\role-attributes.south) {};
+  }
+  \coordinate (roles) at (0,-.96);
+  \draw (passenger-operations.south) -- (roles) -- (authority-operations.south |- roles) -- (authority-operations.south);
+  \draw (driver-operations.south) -- (driver-operations.south |- roles);
+  \draw[-{Triangle[open,length=3.1mm,width=3.7mm]}] (roles) -- (user.north);
+
+  \draw (snapshot.east |- alert.center) -- (alert.west);
+  \draw[-{Stealth}] (pattern.north) -- (stop.south);
+  \draw[-{Stealth}] (trip.north) -- (pattern.south);
+  \draw[-{Stealth}] (pace.north) -- (trip.south);
+  \draw[-{Stealth}] ([yshift=-.5cm]pattern.north east) -- ++(.25,0)
+    |- ([yshift=.8cm]snapshot.south west);
+  \draw[-{Stealth}] (gps.north) -- (snapshot.south);
+  \coordinate (adapter) at ([yshift=-6mm]occupancy.north west);
+  \draw[dashed,-{Stealth}] (adapter) -- (snapshot.east |- adapter);
+  \draw[-{Stealth}] (track.north) -- (occupancy.south);
+\end{tikzpicture}

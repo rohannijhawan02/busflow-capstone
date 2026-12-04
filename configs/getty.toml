@@ -1,0 +1,65 @@
+[geometry]
+frame_width = 768
+frame_height = 432
+buffer_top_y = 130
+buffer_bottom_y = 290
+zone_x1 = 180
+zone_y1 = 130
+zone_x2 = 420
+zone_y2 = 290
+zone_angle = -40.0
+interior_side = "right"
+
+[preprocess]
+enable_clahe = false
+clahe_clip_limit = 2.0
+clahe_tile_grid = 8
+gamma = 1.0
+
+[model]
+input_width = 640
+input_height = 640
+detection_output = "detections"
+density_output = "density"
+confidence_threshold = 0.30
+iou_threshold = 0.45
+
+[tracking]
+track_high_threshold = 0.38
+track_low_threshold = 0.20
+new_track_threshold = 0.40
+match_iou_threshold = 0.25
+track_buffer_frames = 30
+min_hits = 3
+min_box_size = 18
+
+
+[density]
+congestion_people_threshold = 3.0
+person_density_mass = 1.0
+min_flow_pixels = 1.0
+flow_pixels_per_person = 18.0
+validator_enabled = false
+validator_min_people = 0.25
+validator_min_flow_pixels = 0.5
+validator_directional_flow_pixels = 1.0
+
+[telemetry]
+emit_interval_seconds = 1.0
+mqtt_host = ""
+mqtt_port = 1883
+mqtt_topic = "bus/door/counts"
+
+[ensemble]
+enabled = false
+primary_model_path = "models/passenger_detector.pt"
+auxiliary_model_path = ""
+density_model_path = "models/density_head.pt"
+iou_threshold = 0.45
+primary_weight = 0.65
+auxiliary_weight = 0.2
+density_weight = 0.15
+use_density_guidance = false
+density_peak_threshold = 0.15
+density_peak_box_size = 40
+consensus_boost = 1.15

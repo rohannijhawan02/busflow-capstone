@@ -1,0 +1,85 @@
+\begin{tikzpicture}[x=0.01335cm, y=-0.01335cm,
+  every node/.style={inner sep=0pt, outer sep=0pt, text=black},
+  flow/.style={-{Stealth[length=3.5pt,width=3pt]}, line width=.55pt},
+  proposed/.style={dash pattern=on 3pt off 1.8pt},
+  line join=round]
+
+  % Acquire the three input streams
+  \path[fill=black!4, draw=black, line width=0.435pt] (30,0) rectangle (1240,194);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{8.19}{9.19}\selectfont}] at (44,31) {Acquire the three input streams};
+  \path[fill=black!7, draw=black, line width=0.435pt] (53,53) rectangle (413,164);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (66,77) {Onboard camera};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,99) {Preprocess \(\to\) YOLOv8n ONNX \(\to\) tracks};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,120) {Finite doorway gate \(\to\) accepted IN / OUT};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,141) {1 s JSON to stdout or configured MQTT};
+  \path[fill=black!7, draw=black, line width=0.435pt] (455,53) rectangle (815,164);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (468,77) {Onboard GNSS};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,99) {Read UART / USB fixes at about 1 Hz};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,120) {Timestamp, buffer and upload latest fix};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,141) {Authenticated HTTPS \(\cdot\) every 3--5 s (design)};
+  \path[fill=black!7, draw=black, line width=0.435pt] (856,53) rectangle (1216,164);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (869,77) {Delhi OTD and static GTFS};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,99) {Fetch authorized \texttt{VehiclePositions.pb}};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,120) {Decode vehicle positions and fix times};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,141) {Activate the versioned GTFS catalog};
+
+  % Process inputs
+  \path[fill=black!4, draw=black, line width=0.435pt] (30,265) rectangle (1240,576);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{8.19}{9.19}\selectfont}] at (44,296) {Process inputs};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (390,296) {Server ETA and snapshot workflow};
+  \path[fill=black!9, draw=black, line width=0.435pt, proposed] (53,317) rectangle (413,404);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (66,341) {Occupancy adapter};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,363) {Separate POST \texttt{/telemetry/occupancy}};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,384) {Associate by bus and measurement time};
+  \path[fill=black!9, draw=black, line width=0.435pt] (53,450) rectangle (413,537);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (66,474) {Latest count by bus};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,496) {Driver manual add / remove also writes here};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,517) {Join for display with its own freshness};
+  \path[fill=black!7, draw=black, line width=0.435pt] (455,317) rectangle (815,404);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (468,341) {Normalize and arbitrate};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,363) {Check event time, deduplicate and resolve};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,384) {vehicle, trip and directed route pattern};
+  \path[fill=black!7, draw=black, line width=0.435pt] (856,317) rectangle (1216,404);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (869,341) {Metric map-match and time KF};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,363) {Score candidates and correct the time filter};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,384) {Preserve trusted progress on rejection};
+  \path[fill=black!7, draw=black, line width=0.435pt] (455,450) rectangle (815,537);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (468,474) {Spatial pace KF and stop ETAs};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,496) {Apply pace (s/m) to remaining distances};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,517) {Add observed / configured stop dwell};
+  \path[fill=black!7, draw=black, line width=0.435pt] (856,450) rectangle (1216,537);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (869,474) {Ordered stop and link evidence};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,496) {Confirm arrivals, dwell, departures or passes};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,517) {Publish credible link and dwell observations};
+  \draw[flow, proposed] (233,164) -- (233,317);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{5.85}{6.85}\selectfont}] at (245,239) {Edge telemetry bridge};
+  \draw[flow] (635,164) -- (635,317);
+  \draw[flow] (1036,164) -- (1036,227) -- (737,227) -- (737,317);
+  \node[anchor=base, font={\rmfamily\bfseries\fontsize{5.85}{6.85}\selectfont}] at (883,219) {Feed positions and catalog};
+  \draw[flow, proposed] (233,404) -- (233,450);
+  \draw[flow] (815,360) -- (856,360);
+  \draw[flow] (1036,404) -- (1036,450);
+  \draw[flow] (856,493) -- (815,493);
+
+  % Publish & render
+  \path[fill=black!4, draw=black, line width=0.435pt] (30,636) rectangle (1240,780);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{8.19}{9.19}\selectfont}] at (44,667) {Publish \& render};
+  \path[fill=white, draw=black, line width=0.435pt] (53,687) rectangle (413,757);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (66,711) {Persist the bus snapshot};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (66,733) {Revision, GPS age, ETA mode and occupancy};
+  \path[fill=white, draw=black, line width=0.435pt] (455,687) rectangle (815,757);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (468,711) {Serve REST and Socket.IO};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (468,733) {REST reads + \texttt{bus:update} snapshots};
+  \path[fill=white, draw=black, line width=0.435pt] (856,687) rectangle (1216,757);
+  \node[anchor=base west, font={\rmfamily\bfseries\fontsize{7.02}{8.02}\selectfont}] at (869,711) {Update the BusFlow dashboards};
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (869,733) {MovementEngine \(\to\) Leaflet \(\cdot\) role-specific UI};
+  \draw[flow, proposed] (233,537) -- (233,687);
+  \draw[flow] (635,537) -- (635,602) -- (345,602) -- (345,687);
+  \node[anchor=base, font={\rmfamily\bfseries\fontsize{5.85}{6.85}\selectfont}] at (487,593) {Live, degraded, schedule or unavailable};
+  \draw[flow] (413,722) -- (455,722);
+  \draw[flow] (815,722) -- (856,722);
+  \draw[line width=.55pt] (32,809) -- (67,809);
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (78,814) {Position, ETA and snapshot delivery};
+  \draw[line width=.55pt, proposed] (399,809) -- (434,809);
+  \node[anchor=base west, font={\rmfamily\fontsize{6.24}{7.24}\selectfont}] at (445,814) {Independent occupancy integration};
+\end{tikzpicture}

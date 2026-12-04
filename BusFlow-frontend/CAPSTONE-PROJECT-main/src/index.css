@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@import "./styles/fonts.css";
+@import "./styles/theme.css";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f9fafb;
+}
+
+@layer utilities {
+  .premium-glass {
+    @apply border border-white/40 dark:border-white/10 bg-white/70 dark:bg-white/5 backdrop-blur-xl shadow-[0_20px_45px_-20px_rgba(15,23,42,0.45)];
+  }
+
+  .premium-ring {
+    @apply ring-1 ring-black/5 dark:ring-white/10;
+  }
+}
+
+/* ============================================================
+ * Live bus marker — driven by MovementEngine (rAF)
+ * ============================================================ */
+.bus-marker-leaflet {
+  background: transparent !important;
+  border: 0 !important;
+  will-change: transform;
+}
+
+.bus-marker {
+  --ring: #16a34a;
+  position: relative;
+  width: 56px;
+  height: 56px;
+  pointer-events: auto;
+  transform-origin: 50% 50%;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bus-marker.is-fresh {
+  transform: scale(1.14);
+}
+
+.bus-marker__pulse {
+  position: absolute;
+  inset: 8px;
+  border-radius: 9999px;
+  background-color: var(--ring);
+  opacity: 0.55;
+  animation: bus-marker-pulse 1.7s ease-out infinite;
+  pointer-events: none;
+}
+
+.bus-marker.is-stale .bus-marker__pulse {
+  display: none;
+}
+
+.bus-marker__ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 9999px;
+  background: var(--ring);
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.2),
+    0 10px 22px rgba(0, 0, 0, 0.42);
+  transition:
+    background-color 280ms ease,
+    border-color 280ms ease,
+    box-shadow 280ms ease;
+}
+
+.bus-marker.is-stale .bus-marker__ring {
+  filter: saturate(0.55) brightness(0.95);
+}
+
+.bus-marker__core {
+  position: absolute;
+  inset: 8px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  user-select: none;
+  pointer-events: none;
+}
+
+.bus-marker__arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.bus-marker__arrow::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 30px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 12px solid var(--ring);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.bus-marker.is-stale .bus-marker__arrow {
+  display: none;
+}
+
+@keyframes bus-marker-pulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.85;
+  }
+  80% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}

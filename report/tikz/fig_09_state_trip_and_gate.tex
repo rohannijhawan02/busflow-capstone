@@ -1,0 +1,85 @@
+\begin{tikzpicture}[
+  x=1cm, y=-1cm, line width=.4pt,
+  state/.style={draw, rounded corners=2pt, fill=white, align=center,
+    minimum width=2.28cm, minimum height=.7cm, inner sep=3pt, font=\rmfamily\small},
+  doorway/.style={state, minimum width=2.44cm, minimum height=.85cm},
+  transition/.style={-{Latex[length=2mm,width=1.35mm]}},
+  guard/.style={align=center, inner sep=1.2pt, font=\rmfamily\scriptsize},
+  section label/.style={anchor=west, font=\rmfamily\bfseries\small, inner sep=0pt},
+  initial/.style={circle, fill=black, inner sep=0pt, minimum size=2.6mm}
+]
+  \draw (0,0) rectangle (16,6.76);
+  \draw (0,3.49) -- (16,3.49);
+  \node[section label] at (.24,.25) {(a) ETA source};
+  \node[section label] at (.24,3.75) {Ordered stop occurrence};
+
+  \node[state] (live) at (2,1.57) {\texttt{live}};
+  \node[state] (degraded) at (6,1.57) {\texttt{degraded\_live}};
+  \node[state] (schedule) at (10,1.57) {\texttt{schedule}};
+  \node[state] (unavailable) at (14,1.57) {\texttt{unavailable}};
+  \draw[transition] (live) -- node[guard,above,align=center] {[Less\\certain]} (degraded);
+  \draw[transition] (degraded) -- node[guard,above,align=center] {[Live\\unusable]} (schedule);
+  \draw[transition] (schedule) -- node[guard,above] {[No valid\\timetable]} (unavailable);
+  \draw[transition] (live.north) -- (2,.91) --
+    node[guard,above] {[Off-route / stale with applicable schedule]} (9.7,.91)
+    -- (9.7,1.22);
+  \draw[transition] (unavailable.north) -- (14,.91) --
+    node[guard,above] {[Valid timetable resolves]} (10.3,.91) -- (10.3,1.22);
+
+  \path (degraded.south west) ++(.32,0) coordinate (degraded recovery);
+  \path (unavailable.south east) ++(-.32,0) coordinate (unavailable recovery);
+  \draw[transition] (unavailable recovery) -- (unavailable recovery |- 2,2.80) --
+    node[guard,below,pos=.52] {[Fresh, uniquely matched fix with usable pace references]}
+    (2,2.80) -- (live.south);
+  \draw (schedule.south) -- (10,2.80);
+  \draw (degraded recovery) -- (degraded recovery |- 2,2.80);
+  \draw[white,line width=2pt] (9.87,2.38) -- (10.13,2.38);
+  \draw[transition] (degraded.south) -- (6,2.38) --
+    node[guard,above,pos=.74] {[No usable live or schedule]} (14,2.38) -- (unavailable.south);
+  \fill (degraded recovery |- 2,2.80) circle[radius=.45pt];
+  \fill (10,2.80) circle[radius=.45pt];
+
+  \node[initial] (stop entry) at (.35,5.12) {};
+  \node[state] (upcoming) at (2,5.12) {\texttt{upcoming}};
+  \node[state] (at stop) at (6,5.12) {\texttt{at\_stop}};
+  \node[state] (passed) at (10,5.12) {\texttt{passed}};
+  \node[state] (skipped) at (14,5.12) {\texttt{skipped}};
+  \draw[transition] (stop entry) -- (upcoming);
+  \draw[transition] (upcoming) -- node[guard,above] {[Confirm\\service]} (at stop);
+  \draw[transition] (at stop) -- node[guard,above] {[Confirm\\departure]} (passed);
+  \draw[transition] (upcoming.north) -- (2,4.43) --
+    node[guard,above] {[Credible pass-through]} (10,4.43) -- (passed.north);
+  \draw[transition] (upcoming.south) -- (2,5.89) --
+    node[guard,below] {[Verified skip]} (14,5.89) -- (skipped.south);
+  \node[guard] at (8,6.49) {Trip change resets the cursor to the new run.};
+
+  \draw (0,7.04) rectangle (16,12.37);
+  \node[section label] at (.24,7.32) {(b) Per-track doorway crossing};
+  \node[initial] (track entry) at (.28,8.75) {};
+  \node[doorway] (unset) at (1.92,8.75) {Origin unset};
+  \node[doorway] (exterior) at (5.01,8.75) {Exterior A\\origin observed};
+  \node[doorway] (in strip) at (8.10,8.75) {Buffer strip\\traversed};
+  \node[doorway] (interior) at (11.19,8.75) {Interior B\\two observations};
+  \node[doorway] (in event) at (14.28,8.75) {\texttt{IN} proposal\\re-arm at B};
+  \draw[transition] (track entry) -- (unset);
+  \draw[transition] (unset) -- (exterior);
+  \draw[transition] (exterior) -- (in strip);
+  \node[guard] at (6.555,8.06) {[Observed strip entry or intersecting finite centerline]};
+  \draw[transition] (in strip) -- (interior);
+  \draw[transition] (interior) -- (in event);
+  \draw[transition] (in strip.south) -- (8.10,9.48) --
+    node[guard,below] {[Same-side return] / cancel} (5.01,9.48) -- (exterior.south);
+
+  \node[doorway] (out event) at (1.92,10.75) {\texttt{OUT} proposal\\re-arm at A};
+  \node[doorway] (outside) at (5.01,10.75) {Exterior A\\two observations};
+  \node[doorway] (out strip) at (8.10,10.75) {Buffer strip\\traversed};
+  \node[doorway] (new origin) at (11.19,10.75) {Interior B\\new origin};
+  \draw[transition,dashed] (in event.south) |- node[guard,left=3pt,pos=.25]
+    {Reverse crossing} (new origin.east);
+  \draw[transition,dashed] (new origin) -- (out strip);
+  \draw[transition,dashed] (out strip) -- (outside);
+  \draw[transition,dashed] (outside) -- (out event);
+  \node[guard,align=left,anchor=west] at (.24,11.82)
+    {Only observed tracks advance. Same-side return cancels in either direction.\\
+     Optional density checks follow spatial proposals.};
+\end{tikzpicture}

@@ -1,0 +1,81 @@
+% Include after Appendix A. Place the official similarity PDF in Appendix B,
+% then replace the complete mapping draft below with the portal printout.
+\clearpage
+\pghead{APPENDIX B: PLAGIARISM REPORT}
+
+The coordinator's instruction of 12 November 2026 sets a ceiling of 20\% for plagiarism and 20\% for AI plagiarism. Both checks apply to the final Capstone report for CPG 2026-50.
+
+\medskip
+Local editorial checks for this draft cover citation keys against the master reference registry, template wording against the prescribed assessment indicators, and technical claims against the project evidence. The official similarity and AI-plagiarism results are pending. Record the results from the university's checks on the assembled submission and attach the official report before binding.
+
+\bigskip
+\noindent\fbox{%
+  \parbox[c][1.65in][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \centering
+    \textbf{Official University Turnitin / Similarity Report}\\[6pt]
+    Insert the university-issued PDF here prior to final binding.\\[4pt]
+    Similarity result: pending \qquad AI-plagiarism result: pending\par
+  }%
+}\par
+
+\clearpage
+\begingroup
+\fontsize{9.25}{10.25}\selectfont
+\setlength{\emergencystretch}{2em}
+\setlength{\aftergap}{8pt}
+\pghead{SDG AND WP MAPPING}
+
+\textbf{CPG 2026-50}\quad \textbf{Project Title:} Smart Bus Monitoring and Camera-Based Occupancy Intelligence System\par
+
+\vspace{6pt}
+\textbf{Sustainable Development Goals}\par
+\vspace{3pt}
+\textbf{SDG 3: Good Health and Well-Being.}
+Passengers can check estimated occupancy alongside stop-level arrival times before deciding whether to board or wait for another bus. The Passenger portal gives occupancy its own observation time so riders can judge whether the count is current. The Driver portal provides a one-tap emergency alert with vehicle location and a shortcut to the phone dialler~\cite{gtfs_schedule,gtfs_rt}.
+
+\vspace{3pt}
+\textbf{SDG 8: Decent Work and Economic Growth.}
+Head-only YOLOv8n detections feed ByteTrack, and the calibrated doorway gate turns track crossings into boarding and alighting events. This gives crews a running estimate without requiring them to tally each passenger during boarding. Drivers can correct the count when the camera misses a crossing, and Authority staff can review occupancy through the fleet dashboard.
+
+\vspace{3pt}
+\textbf{SDG 9: Industry, Innovation and Infrastructure.}
+The offline ARM64 package runs doorway inference on a Raspberry Pi with ONNX Runtime. The edge unit can continue counting without a network connection and publish compact MQTT count updates when connected. The backend accepts onboard GNSS and Delhi OTD GTFS-Realtime observations, then uses metric map matching and dual Kalman estimation to predict stop arrivals.
+
+\vspace{3pt}
+\textbf{SDG 11: Sustainable Cities and Communities.}
+The React~18 and Leaflet portals give passengers stop-pair search and arrival estimates, drivers next-stop information, and authorities a fleet view. ETA labels distinguish live, degraded, schedule and unavailable states so riders can judge whether a countdown depends on a current vehicle fix. Occupancy carries a separate timestamp because counting and position tracking update independently.
+
+\vspace{3pt}
+\textbf{SDG 13: Climate Action.}
+Showing arrival estimates and available space can help riders choose a bus when planning a trip. The onboard counter sends numeric updates in place of continuous video uploads, reducing the amount of mobile data needed. Separating stop dwell from moving time also gives operators a basis for investigating where to measure idling and fuel use~\cite{arthurs2022}.
+
+\vspace{6pt}
+\textbf{Complex Engineering Problems}\par
+\vspace{3pt}
+\textbf{WP1: Depth of Knowledge.}
+The doorway counter associates head detections across frames and uses calibrated gate geometry to infer direction. The ETA service projects GNSS fixes onto the route in metric coordinates and applies separate temporal and spatial Kalman filters. The NestJS backend uses PostgreSQL for durable records and supports Redis as an optional cache for the latest vehicle state.
+
+\vspace{3pt}
+\textbf{WP2: Conflicting Requirements.}
+Replay showed that a density veto could block a false event and also reject a genuine crossing. Higher frame rates increase the workload on the Raspberry Pi, so the operating point must account for both missed crossings and available compute. Keeping footage onboard saves uplink capacity and makes driver corrections and timestamped count updates important for remote supervision.
+
+\vspace{3pt}
+\textbf{WP3: Depth of Analysis.}
+Widening the gate recovered five of six reference boardings, up from two, while the frame-250 audit found a bag labelled as a head. After exact duplicates were removed, the split audit still found 66 source-video groups shared by training and test sets. Similar views from one recording can inflate apparent generalization to new videos.
+
+\vspace{3pt}
+\textbf{WP4: Familiarity of Issues.}
+Camera movement changes where the gate sits in the frame, and headwear or nearby passengers can obscure heads. Urban GNSS drift can place a vehicle on an adjacent road. BusFlow validates camera profiles, bounds position coasting when fixes are lost, and uses a schematic route display when the Delhi OTD feed lacks \texttt{shapes.txt}~\cite{otd_docs}.
+
+\vspace{3pt}
+\textbf{WP5: Applicable Codes.}
+BusFlow uses GTFS Schedule for stops, trips and timetables, and decodes GTFS-Realtime Protocol Buffers for live vehicle observations~\cite{gtfs_schedule,gtfs_rt,gtfs_rt_bp}. GNSS fixes use WGS~84 coordinates before the route matcher computes distances in metres. The map interface carries basemap attribution, and redistribution of detector code or weights must account for the applicable Ultralytics licence terms.
+
+\vspace{3pt}
+\textbf{WP6: Stakeholder Involvement.}
+Passengers need a readable load indicator, drivers need quick headcount corrections, and Authority staff need consistent fleet figures. A prototype reading of 25 appeared as 25\% for passengers and as 25/50, equivalent to 50\%, for staff. The v2 snapshot contract specifies an integer count, capacity and observation time so all portals can derive the same percentage.
+
+\vspace{6pt}
+\textbf{Technologies Used:}
+YOLOv8n, ByteTrack, ONNX Runtime, OpenCV, Raspberry Pi ARM64, MQTT, GNSS, GTFS Schedule, GTFS-Realtime, NestJS, PostgreSQL, Redis, Socket.IO, React~18, TypeScript and Leaflet.\par
+\endgroup

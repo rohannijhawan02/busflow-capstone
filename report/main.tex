@@ -1,0 +1,288 @@
+%==============================================================
+% TIET Capstone End-Semester Report - CPG 2026-50
+% Based strictly on latex template_ final capstone report.tex
+%==============================================================
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[letterpaper,left=95pt,right=67pt,top=72pt,bottom=72pt]{geometry}
+\usepackage{graphicx,xcolor,array,tabularx,longtable,multirow,colortbl,tikz,amssymb,amsmath,cite,placeins}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,backgrounds,shapes.geometric}
+\newsavebox{\cpgtikzbox}
+\newcommand{\cpgtikz}[2]{%
+  \sbox{\cpgtikzbox}{{\fontsize{10}{12}\selectfont\linespread{1.0}\selectfont\input{#2}}}%
+  \pgfmathsetmacro{\cpgscale}{min(\linewidth/\wd\cpgtikzbox,(#1)/(\ht\cpgtikzbox+\dp\cpgtikzbox))}%
+  \scalebox{\cpgscale}{\usebox{\cpgtikzbox}}%
+}
+\usepackage[none]{hyphenat}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.04}
+\renewcommand{\arraystretch}{1.0}
+\definecolor{red}{RGB}{255,0,0}
+\newcommand{\R}[1]{\textcolor{red}{#1}}
+\newcommand{\B}[1]{\textbf{#1}}
+
+% ---- Right-aligned bold heading + thick black rule (front-matter & chapter pages)
+\newcommand{\pghead}[1]{%
+  \vspace*{0pt}%
+  {\raggedleft\fontsize{16}{18}\selectfont\bfseries #1\par}%
+  \vspace{5pt}\noindent\hspace*{-\ruleoff}\rule{\dimexpr\textwidth+\ruleoff\relax}{3pt}\par\vspace{\aftergap}}
+\newlength{\ruleoff}\setlength{\ruleoff}{8pt}
+\newlength{\aftergap}\setlength{\aftergap}{24pt}
+% ---- Centered bold section heading
+\newcommand{\sech}[1]{{\centering\fontsize{14}{16}\selectfont\bfseries #1\par}\vspace{4pt}}
+
+% ---- TOC line with dot leader
+\newcommand{\tocl}[3]{\noindent\hspace*{\dimexpr#1-6pt}#2\dotfill #3\par}
+\newcommand{\tl}[2]{\noindent\hspace*{\dimexpr#1-6pt}\raggedright #2\par}
+
+\makeatletter
+\def\ps@plain{%
+  \let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\begin{tikzpicture}[remember picture,overlay]\node[anchor=base] at ([yshift=42pt]current page.south) {\normalfont\fontsize{12}{14}\selectfont\thepage};\end{tikzpicture}\hfill}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{plain}
+
+\input{chapters/frontmatter_content.tex}
+
+\begin{document}
+\pagenumbering{gobble}
+%================== COVER PAGE (absolute positioning) ==================
+\thispagestyle{empty}
+\newgeometry{letterpaper,margin=1in}
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)}]
+ \def\cx{306pt}
+ \node[font=\bfseries\fontsize{17}{21}\selectfont,align=center,text width=460pt] at (\cx,-118pt) {Smart Bus Monitoring and Camera-Based\\Occupancy Intelligence System};
+ \node[font=\bfseries\fontsize{15}{17}\selectfont] at (\cx,-178pt) {Capstone Project Report};
+ \node[font=\bfseries\fontsize{15}{17}\selectfont] at (\cx,-205pt) {End-Semester Evaluation};
+ \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-255pt) {Submitted by:};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-284pt) {(102306045) YASH AGARWAL};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-309pt) {(102353005) MANTHAN JAIN};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-334pt) {(102303203) ROHAN NIJHAWAN};
+ \node[font=\bfseries\fontsize{12}{14}\selectfont] at (\cx,-360pt) {(102303618) PIYUSH RAJ};
+ \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-392pt) {BE Fourth Year -- COE/ECE};
+ \node[font=\bfseries\fontsize{14}{16}\selectfont] at (\cx,-420pt) {CPG 2026-50};
+ \node[font=\fontsize{14}{16}\selectfont] at (\cx,-452pt) {Under the Mentorship of};
+ \node[font=\bfseries\fontsize{13}{15}\selectfont] at (\cx,-479pt) {Dr.\ Sumit Kumar Aggarwal};
+ \node[font=\fontsize{12}{14}\selectfont] at (\cx,-500pt) {Assistant Professor, CSED};
+ \node[font=\bfseries\fontsize{13}{15}\selectfont] at (\cx,-527pt) {Dr.\ Jyoti Maggu};
+ \node[font=\fontsize{12}{14}\selectfont] at (\cx,-548pt) {Assistant Professor, CSED};
+ \node at (\cx,-614pt) {\IfFileExists{tiet_logo.png}{\includegraphics[width=135pt,height=65pt,keepaspectratio]{tiet_logo.png}}{\fbox{\parbox[c][65pt][c]{135pt}{\centering\footnotesize tiet logo}}}};
+ \node[font=\bfseries\fontsize{13}{15}\selectfont,align=center] at (\cx,-682pt)
+   {Computer Science and Engineering Department\\Thapar Institute of Engineering and Technology, Patiala\\December 2026};
+\end{tikzpicture}
+\restoregeometry
+\clearpage
+
+%================== ABSTRACT (i) ==================
+\pagenumbering{roman}
+\newgeometry{letterpaper,left=72pt,right=72pt,top=60pt,bottom=72pt}
+\pghead{ABSTRACT}\label{sec:abstract}
+\AbstractBody
+\clearpage
+
+%================== DECLARATION (ii) ==================
+\pghead{DECLARATION}\label{sec:declaration}
+\DeclarationBody
+\clearpage
+
+%================== ACKNOWLEDGEMENT (iii) ==================
+\pghead{ACKNOWLEDGEMENT}\label{sec:ack}
+\AcknowledgementBody
+\clearpage
+
+%================== TABLE OF CONTENTS ==================
+\pghead{TABLE OF CONTENTS}\vspace{-7pt}
+\fontsize{11}{13.6}\selectfont
+\B{\tocl{0pt}{ABSTRACT}{i}}
+\B{\tocl{0pt}{DECLARATION}{ii}}
+\B{\tocl{0pt}{ACKNOWLEDGEMENT}{iii}}
+\B{\tocl{0pt}{TABLE OF CONTENTS}{iv}}
+\B{\tocl{0pt}{LIST OF TABLES}{vii}}
+\B{\tocl{0pt}{LIST OF FIGURES}{viii}}
+\B{\tocl{0pt}{LIST OF ABBREVIATIONS}{ix}}
+\vspace{6pt}
+
+\B{\tocl{0pt}{CHAPTER}{Page No.}}
+\vspace{8pt}
+
+\tocl{4pt}{\B{1 -- INTRODUCTION}}{1}
+\tocl{18pt}{1.1 Project Overview}{1}
+\tocl{32pt}{1.1.1 Technical Terminology}{3}
+\tocl{32pt}{1.1.2 Problem Statement}{3}
+\tocl{32pt}{1.1.3 Goal}{4}
+\tocl{32pt}{1.1.4 Solution}{4}
+\tocl{18pt}{1.2 Need Analysis}{4}
+\tocl{18pt}{1.3 Research Gaps}{5}
+\tocl{18pt}{1.4 Problem Definition and Scope}{6}
+\tocl{18pt}{1.5 Assumptions and Constraints}{6}
+\tocl{18pt}{1.6 Standards}{7}
+\tocl{18pt}{1.7 Objectives}{8}
+\tocl{18pt}{1.8 Methodology Used}{8}
+\tocl{18pt}{1.9 Project Outcomes and Deliverables}{9}
+\tocl{18pt}{1.10 Novelty of Work}{9}
+
+\tocl{4pt}{\B{2 -- REQUIREMENT ANALYSIS}}{10}
+\tocl{18pt}{2.1 Literature Survey}{10}
+\tocl{32pt}{2.1.1 Related Work}{10}
+\tocl{32pt}{2.1.2 Research Gaps of Existing Literature}{12}
+\tocl{32pt}{2.1.3 Detailed Problem Analysis}{13}
+\tocl{32pt}{2.1.4 Survey of Tools and Technologies Used}{16}
+\tocl{32pt}{2.1.5 Summary}{16}
+\tocl{18pt}{2.3 Software Requirements Specification}{17}
+\tocl{32pt}{2.3.1 Introduction}{17}
+\tocl{46pt}{2.3.1.1 Purpose}{17}
+\tocl{46pt}{2.3.1.2 Intended Audience and Reading Suggestions}{17}
+\tocl{46pt}{2.3.1.3 Project Scope}{17}
+\tocl{32pt}{2.3.2 Overall Description}{17}
+\tocl{46pt}{2.3.2.1 Product Perspective}{17}
+\tocl{46pt}{2.3.2.2 Product Features}{17}
+\tocl{32pt}{2.3.3 External Interface Requirements}{18}
+\tocl{46pt}{2.3.3.1 User Interfaces}{18}
+\tocl{46pt}{2.3.3.2 Hardware Interfaces}{18}
+\tocl{46pt}{2.3.3.3 Software Interfaces}{19}
+\tocl{32pt}{2.3.4 Other Non-functional Requirements}{20}
+\tocl{46pt}{2.3.4.1 Performance Requirements}{20}
+\tocl{46pt}{2.3.4.2 Safety Requirements}{20}
+\tocl{46pt}{2.3.4.3 Security Requirements}{20}
+\tocl{18pt}{2.4 Cost Analysis}{20}
+\tocl{18pt}{2.5 Risk Analysis}{21}
+
+\tocl{4pt}{\B{3 -- METHODOLOGY ADOPTED}}{22}
+\tocl{18pt}{3.1 Investigative Techniques}{22}
+\tocl{18pt}{3.2 Proposed Solution}{23}
+\tocl{18pt}{3.3 Work Breakdown Structure}{24}
+\tocl{18pt}{3.4 Tools and Technologies Used}{26}
+
+\tocl{4pt}{\B{4 -- DESIGN SPECIFICATIONS}}{27}
+\tocl{18pt}{4.1 System Architecture}{27}
+\tocl{18pt}{4.2 Design Level Diagrams}{29}
+\tocl{18pt}{4.3 User Interface Diagrams}{36}
+
+\tocl{4pt}{\B{5 -- IMPLEMENTATION AND EXPERIMENTAL RESULTS}}{38}
+\tocl{18pt}{5.1 Experimental Setup}{38}
+\tocl{18pt}{5.2 Experimental Analysis}{39}
+\tocl{32pt}{5.2.1 Data (Data Sources, Cleaning, Pruning \& Features)}{39}
+\tocl{32pt}{5.2.2 Performance Parameters}{40}
+\tocl{18pt}{5.3 Working of the Project}{41}
+\tocl{32pt}{5.3.1 Procedural Workflow}{41}
+\tocl{32pt}{5.3.2 Algorithmic Approaches Used}{44}
+\tocl{32pt}{5.3.3 Project Deployment}{49}
+\tocl{32pt}{5.3.4 System Screenshots}{51}
+\tocl{18pt}{5.4 Testing Process}{52}
+\tocl{32pt}{5.4.1 Test Plan}{52}
+\tocl{32pt}{5.4.2 Features to be Tested}{53}
+\tocl{32pt}{5.4.3 Test Strategy}{53}
+\tocl{32pt}{5.4.4 Test Techniques}{53}
+\tocl{32pt}{5.4.5 Test Cases}{53}
+\tocl{32pt}{5.4.6 Test Results}{55}
+\tocl{18pt}{5.5 Results and Discussions}{55}
+\tocl{18pt}{5.6 Inferences Drawn}{60}
+\tocl{18pt}{5.7 Validation of Objectives}{62}
+
+\tocl{4pt}{\B{6 -- CONCLUSIONS AND FUTURE DIRECTIONS}}{63}
+\tocl{18pt}{6.1 Conclusions}{63}
+\tocl{18pt}{6.2 Environmental, Economic and Societal Benefits}{63}
+\tocl{18pt}{6.3 Reflections}{64}
+\tocl{18pt}{6.4 Future Work}{64}
+
+\tocl{4pt}{\B{7 -- PROJECT METRICS}}{65}
+\tocl{18pt}{7.1 Challenges Faced}{65}
+\tocl{18pt}{7.2 Relevant Subjects}{65}
+\tocl{18pt}{7.3 Interdisciplinary Knowledge Sharing}{66}
+\tocl{18pt}{7.4 Peer Assessment Matrix}{66}
+\tocl{18pt}{7.5 Role Playing and Work Schedule}{66}
+\tocl{18pt}{7.6 Student Outcomes Description and Performance Indicators (A--K Mapping)}{67}
+\tocl{18pt}{7.7 Brief Analytical Assessment}{67}
+
+\vspace{6pt}
+\tocl{4pt}{\B{APPENDIX A: REFERENCES}}{68}
+\tocl{4pt}{\B{APPENDIX B: PLAGIARISM REPORT}}{71}
+\tocl{4pt}{\B{SDG AND WP MAPPING}}{72}
+\normalsize
+\clearpage
+
+%================== LIST OF TABLES ==================
+\pghead{LIST OF TABLES}\label{sec:lot}\vspace{12pt}\renewcommand{\arraystretch}{1.22}
+\fontsize{10}{11.5}\selectfont
+\noindent\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.85in}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{0.65in}}
+\hline
+\B{Table No.} & \B{Caption} & \B{Page No.}\\ \hline
+Table 1 & Pilot assumptions and constraints & 7\\ \hline
+Table 2 & Literature survey & 14\\ \hline
+Table 3 & Survey of tools and technologies & 16\\ \hline
+Table 4 & Indicative prototype cost breakdown & 20\\ \hline
+Table 5 & Prototype risks and mitigations & 21\\ \hline
+Table 6 & Work breakdown structure & 25\\ \hline
+Table 7 & Dataset inventory, cleaned subsets and experimental roles. & 39\\ \hline
+Table 8 & Edge verification, production build, release checks and connected acceptance cases. & 53\\ \hline
+Table 9 & Detector image metrics and reference-video crossing results. & 56\\ \hline
+Table 10 & External transfer results and failure cases. & 58\\ \hline
+Table 11 & Density and validator control matrix on cached trajectories. & 59\\ \hline
+Table 12 & Published bus ETA results by study, prediction target and error measure. & 60\\ \hline
+Table 13 & Validation of the seven project objectives. & 62\\ \hline
+Table 14 & Peer ratings & 66\\ \hline
+Table 15 & Technical role assignments & 66\\ \hline
+Table 16 & SO1--SO7 mapping for UCS794 Capstone Project & 67\\ \hline
+\end{tabularx}
+\normalsize
+\clearpage
+
+%================== LIST OF FIGURES ==================
+\pghead{LIST OF FIGURES}\label{sec:lof}\vspace{12pt}\renewcommand{\arraystretch}{1.22}
+\fontsize{10}{11.5}\selectfont
+\noindent\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.85in}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{0.65in}}
+\hline
+\B{Figure No.} & \B{Caption} & \B{Page No.}\\ \hline
+Figure 1 & Project schedule and checkpoints & 26\\ \hline
+Figure 2 & Four-layer architecture and independent position and occupancy paths. & 27\\ \hline
+Figure 3 & Human actors, portal use cases and external service integrations. & 29\\ \hline
+Figure 4 & Browser data contracts, ETA estimator types and onboard runtime state. & 30\\ \hline
+Figure 5 & Position-to-ETA sequence and browser rendering path. & 31\\ \hline
+Figure 6 & A tracked head must cross the gate and appear twice on the far side before the counter can report a crossing. The dashed link shows the edge telemetry bridge to the backend. & 32\\ \hline
+Figure 7 & Passenger sign-in, stop selection, result filtering and bus tracking. & 33\\ \hline
+Figure 8 & Per-frame counting loop and wall-clock telemetry publication. & 34\\ \hline
+Figure 9 & ETA provenance, ordered stop service and per-track doorway states. & 35\\ \hline
+Figure 10 & BusFlow wireframes for the Passenger, Driver and Authority portals. & 36\\ \hline
+Figure 11 & Procedural workflow from acquisition through inference and dashboard rendering. & 42\\ \hline
+Figure 12 & Frame 420 supplies the first interior observation for track 27. Frame 421 confirms the boarding. The lower sketch shows where a return to the entry side would cancel it. & 46\\ \hline
+Figure 13 & Metric map-matching, temporal tracking and spatial ETA flow. & 48\\ \hline
+Figure 14 & Raspberry Pi ARM64 release, NestJS backend services and BusFlow deployment. & 50\\ \hline
+Figure 15 & Overhead RGB tracking HUD and research head-density view. & 51\\ \hline
+Figure 16 & Archived Passenger search and tracking, Driver, and Authority captures. & 52\\ \hline
+Figure 17 & Held-out image benchmarks and clean v7 validation curves. The public split shares source-video groups with training. & 56\\ \hline
+Figure 18 & Reference crossing steps for forward parity and the fresh reverse direction control. Reverse playback uses its own clock. & 57\\ \hline
+Figure 19 & Density-model frame metrics and counting validator replay controls. & 59\\ \hline
+Figure 20 & Published ETA benchmarks and measured Windows host counting throughput. & 61\\ \hline
+\end{tabularx}
+\normalsize
+\clearpage
+
+%================== LIST OF ABBREVIATIONS ==================
+\pghead{LIST OF ABBREVIATIONS}\label{sec:loa}\vspace{12pt}\renewcommand{\arraystretch}{1.12}
+\fontsize{10}{11.5}\selectfont
+\noindent\begin{tabularx}{\textwidth}{@{}p{0.95in}X@{}}
+\hline
+\AbbreviationRows
+\end{tabularx}
+\normalsize
+\clearpage
+
+%================== BODY CHAPTERS ==================
+\newgeometry{letterpaper,left=95pt,right=72pt,top=60pt,bottom=72pt}\setlength{\ruleoff}{16pt}\setlength{\aftergap}{28pt}\renewcommand{\arraystretch}{1.0}\pagenumbering{arabic}
+
+\input{chapters/ch1_intro.tex}
+\input{chapters/ch2_req.tex}
+\input{chapters/ch3_method.tex}
+\input{chapters/ch4_design.tex}
+\input{chapters/ch5_impl_results.tex}
+\input{chapters/ch6_concl.tex}
+\input{chapters/ch7_metrics.tex}
+\input{chapters/appendix_a_refs.tex}
+\input{chapters/sdg_wp_page.tex}
+
+\end{document}

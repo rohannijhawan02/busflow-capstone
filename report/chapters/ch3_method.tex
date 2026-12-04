@@ -1,0 +1,189 @@
+\clearpage
+\pghead{METHODOLOGY ADOPTED}
+\vspace{-14pt}
+\begingroup
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{5pt}
+
+\sech{3.1 Investigative Techniques}
+\nopagebreak[4]
+
+The project uses \textbf{Experimental and Comparative Investigation}.
+Controlled vision replays isolate the effects of detector choice, doorway
+geometry, track association and density validation. The ETA methodology
+uses the same principle of holding inputs constant. A comparison evaluates
+each estimator at the same forecast time and against the same observed
+stop arrival.
+
+\textbf{Detector and doorway experiments.}
+The first overhead replays held the source video and cached detections fixed while changing the gate. The original narrow gate gave two entries. Widening the finite gate to cover the observed doorway paths recovered three more entries with the same cached detections. The remaining miss called for inspection of head boxes and track persistence. Subsequent comparisons locked the gate and used the same reference clip to test the initial head detector and the v2--v7 developments. The v2--v4 candidates used successive training-only correction sets. The v5 expansion added more bus-head images and negatives. In v6 the team corrected bag-positive crops and restored the red-dupatta head annotation in wider doorway context. V7 added SCUT-HEAD Part B material after removal of exact cross-split copies~\cite{yolov8,scuthead2018}.
+
+The camera experiments record image-level precision, recall and mean average precision at stated input sizes and use an event CSV for trajectory-level evaluation. Image comparisons are made on common test sets. The enlarged v7 validation set has a different composition from v6, and source-video audit results limit the interpretation of both sets. At the event level, a predicted crossing is matched at most once to a human-reviewed crossing in the same direction within a fixed time tolerance. Replay with empty detections checks that the gate cannot count without observed tracks. Reversing the source control checks direction and state re-arming on the same paths. Independent clips are needed to test real alighting and transfer to new viewpoints. The main clip also supplied corrective labels and therefore serves as a regression case.
+
+\textbf{Density ablation.}
+We kept the doorway geometry fixed and replayed the same detections and RGB frames. Monitoring recorded density without changing a crossing. The spatial test used the head mass in the box at the crossing frame, while the temporal test could also use recent observations of that track. We logged accepted and rejected proposals on the forward, empty and reversed controls, then compared a strict reset with one that allowed a single missing frame. A strict temporal check rejected the early-v6 strap crossing but lost a valid reversed event after a brief observation gap. Allowing one bounded gap recovered that event. The choice trades off the risk of carrying support across an ID change against the risk of dropping evidence during occlusion.
+
+We assessed head-density models using annotated frame counts, localized density error, empty-scene mass and a uniform map with the same total mass as a spatial control. The Bayesian Loss fine-tune reduced empty-frame response in the reviewed set while increasing count MAE on the small frontal set. We combined density sampled at the finite gate with image-plane motion to examine directional flux. Density validation stays optional in the runtime. Only accepted discrete crossing events change the integer occupancy accumulator~\cite{csrnet2018,bayesian2019,dmcount2020,peopleflows2022,trackingbycounting2021}.
+
+\textbf{ETA replay and comparison.}
+The route evaluation protocol pairs timestamped position observations with a
+versioned directed route catalog and an independent record of arrivals and
+departures. Vehicle, service instance and stop occurrence align forecasts
+with observations. The route-constrained Kalman estimator provides a
+baseline for comparison with the timetable, historical link averages,
+LightGBM and a sequence model such as ConvLSTM. Each method receives the
+same observation cutoff, forecast horizon and stop target. Chronological
+trip splits keep evaluation arrivals out of historical profiles, while
+route holdouts and first-trip subsets represent different levels of
+available history~\cite{cathey2003,achar2020,kam2024,petersen2019,paliwal2019}.
+
+The comparison uses absolute arrival error in seconds, summarized by mean,
+median and 90th percentile, alongside signed error for early or late
+bias. Forecast availability and publication delay measure service
+coverage and responsiveness. Grouping by horizon, direction, source and
+peak period helps explain differences between trips. Separate checks of
+trip resolution, metric map matches and stop transitions distinguish
+upstream errors from prediction errors. Replay cases cover intersections,
+loops, detours, prolonged stops, stale and out-of-order fixes, and missing
+shapes. Chapter 5 documents the capstone's vision replay results and the
+published ETA benchmarks that motivate these comparisons.
+
+\sech{3.2 Proposed Solution}
+\nopagebreak[4]
+
+The onboard node, external data and identity services, central server
+architecture and BusFlow web client form four layers. Each position and
+doorway observation carries its own measurement time. The snapshot
+contract joins those observations by bus and service context for the
+three portal roles.
+
+\textbf{Onboard Edge Layer.}
+The GNSS acquisition interface reads WGS-84 fixes over UART or USB
+through \texttt{gpsd} and preserves the receiver's fix time. The upload
+contract uses a bounded queue and authenticated HTTPS to
+\texttt{/telemetry/gps}. After a disconnect, the newest valid fix restores
+live state and older observations retain their timestamps for replay.
+Camera inference runs independently. A head-only YOLOv8n detector feeds
+ByteTrack-style association, which uses weaker detections to continue
+existing tracks. The finite doorway state machine requires an observed
+origin, traversal of the calibrated strip and two opposite-side
+observations. Accepted crossings update the integer load from a
+configurable initial count. The counter emits interval JSON via stdout
+or Paho MQTT on \texttt{bus/door/counts}~\cite{gpsd_json,yolov8,bytetrack2022}.
+
+The offline Raspberry Pi ARM64 package ships the selected v6 ONNX model.
+Host replay reproduced the PyTorch crossing events on the reference
+clip. V7 and the density branch provide comparison cases for detector
+selection and optional validation. The packaged counter uses the
+discrete gate for occupancy updates.
+
+\textbf{External Data \& Identity Layer.}
+The Delhi OTD interface combines authorized \texttt{VehiclePositions.pb}
+observations with a versioned static GTFS catalog. The collector
+contract decodes GTFS-RT protobuf and keeps the feed timestamp separate
+from each vehicle's fix time. External identifiers are scoped to their
+source. Local fleets supply their own approved route patterns and
+running and dwell defaults. BusFlow implements the client redirect and
+completion flows for Setu DigiLocker and Aadhaar eKYC. The provider
+hosts consent and verification, and the identity contract binds the
+completed request to a server-authorized
+role~\cite{gtfs_schedule,gtfs_rt,otd_docs,otd_realtime}.
+
+\textbf{Central Server and ETA Engine Layer.}
+The ingestion contract gives the Delhi feed and GPS endpoint a common
+observation format with source and event time. The route-processing
+workflow deduplicates fixes and resolves a service instance and directed
+route pattern. Metric map matching projects a fix onto candidate edges
+using lateral distance, reliable heading and continuity of route
+progress. A time-domain Kalman filter estimates along-route distance
+and speed. The ordered stop tracker distinguishes arrival, dwell,
+departure and pass events. A spatial Kalman filter updates running
+pace in seconds per metre along successive links. The forecast sums
+remaining running time and intervening dwell for each upcoming stop.
+When credible geometry or observations are unavailable, the response
+carries a labelled schedule estimate where applicable, or an unavailable
+state~\cite{newson2009,kalman1960,achar2020}.
+
+The NestJS/PostgreSQL architecture assigns catalog revisions, accepted
+fixes and stop or link events to the durable store, with optional Redis
+for latest state. The occupancy bridge contract binds the camera
+payload to a bus and run, preserves measurement time and deduplicates
+updates for \texttt{/telemetry/occupancy}. The Driver dashboard uses the
+same endpoint for manual count adjustments. The combined snapshot
+carries independent freshness for position, ETA and occupancy.
+
+\textbf{BusFlow Multi-Role Application Layer.}
+The React client provides stop search and selected-bus tracking for
+passengers, count controls and emergency reporting for drivers, and
+fleet views, alerts and an hourly chart for Authority staff. Role gates
+control navigation. REST initializes dashboard state and Socket.IO
+carries bus updates to the three views. Leaflet and the movement engine
+interpolate map markers between observations. The ETA display formats
+the backend field in seconds or minutes. The snapshot contract defines
+a revision, ETA mode, expiry and occupancy units so a delayed response
+cannot overwrite newer data. The production Vite build verifies client
+bundling, and the archived screens document the portal views.
+
+\sech{3.3 Work Breakdown Structure}
+\nopagebreak[4]
+
+Table~\ref{tab:wbs} maps the twelve work packages to the artifacts and
+interfaces delivered for end-semester evaluation. Figure~\ref{fig:gantt}
+presents the planned and completed sprint schedule across March--December
+2026 from requirement refinement and dataset collection through deployment and
+continuous sprint testing.
+
+\par\medskip
+\noindent\begin{minipage}{\textwidth}
+\centering
+\fontsize{10}{11.5}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\refstepcounter{table}\label{tab:wbs}
+\addcontentsline{lot}{table}{\protect\numberline{\thetable}Work breakdown structure}
+TABLE~\ref{tab:wbs}: Work breakdown structure\par\smallskip
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{26pt}|>{\raggedright\arraybackslash}p{91pt}|>{\raggedright\arraybackslash}p{132pt}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{ID} & \textbf{Work package} & \textbf{Activities} & \textbf{Deliverable} \\ \hline
+M1 & Requirement analysis & Review transit and vision literature, define scope and portal needs. & Literature survey, SRS and acceptance criteria. \\ \hline
+M2 & System architecture & Divide edge, external, server and browser responsibilities. & Layer diagram and separate telemetry contracts. \\ \hline
+M3 & GPS module & Define receiver acquisition, fix timing and reconnect behavior. & GNSS receiver interface, fix timestamps, bounded queue and authenticated GPS uplink contract. \\ \hline
+M4 & Occupancy module & Train detectors, audit labels and test gate and density variants. & Corrected v6 release model, v7 research checkpoint and crossing logs. \\ \hline
+M5 & Networking & Align position upload and count messaging across an intermittent uplink. & MQTT publisher, GPS upload contract and occupancy bridge mapping. \\ \hline
+M6 & Backend & Define feed import, metric map matching, ETA processing and publication. & NestJS backend architecture with OTD import, dual Kalman ETA worker and snapshot API. \\ \hline
+M7 & Database & Define catalog revisions, trip identity and fix and stop event persistence. & PostgreSQL schema and optional Redis latest-state cache architecture. \\ \hline
+M8 & Passenger interface & Build stop search, bus results and tracking presentation. & Passenger search and tracking in the Vite client. \\ \hline
+M9 & Driver (Conductor) interface & Build bus selection, count adjustment and emergency actions. & Driver portal and manual occupancy and alert callers. \\ \hline
+M10 & Authority (Operator) interface & Build fleet overview, map filters, chart and alerts. & Authority portal and fleet update subscriptions. \\ \hline
+M11 & Integration & Align bus IDs, telemetry and portal records. & Shared bus IDs, snapshot and occupancy contracts, and Setu identity callback alignment. \\ \hline
+M12 & Testing, deployment and final evaluation & Run replays and pytest, verify the ARM64 bundle and build the frontend. & 83 passing automated tests, ONNX parity, host benchmarks, offline ARM64 bundle and Vite production build. \\ \hline
+\end{tabularx}
+\end{minipage}\par
+
+\medskip
+\noindent\begin{minipage}{\textwidth}
+\centering
+\cpgtikz{0.46\textheight}{tikz/fig_01_gantt_wbs.tex}\par\smallskip
+\refstepcounter{figure}\label{fig:gantt}
+\addcontentsline{lof}{figure}{\protect\numberline{\thefigure}Project schedule and checkpoints}
+{\fontsize{10}{12}\selectfont FIGURE~\ref{fig:gantt}: Project schedule and checkpoints\par}
+\end{minipage}\par\medskip
+
+\sech{3.4 Tools and Technologies Used}
+\nopagebreak[4]
+
+\textbf{Vehicle hardware and vision runtime.}
+The Pi 4/5 ARM64 Trixie target uses a common offline wheelhouse. OpenCV headless handles USB capture and preprocessing. Picamera2 provides CSI capture. Both camera paths use source-pixel calibration. PyTorch and Ultralytics YOLOv8n support training. ONNX Runtime 1.23.2 serves the 416-pixel v6 detector on CPU, while Paho MQTT sends count telemetry~\cite{yolov8}.
+
+\textbf{Backend and ETA.}
+The NestJS/PostgreSQL architecture with optional Redis centralizes the route index and Kalman estimators so buses share catalog revisions and eligible link evidence. Protobuf preserves GTFS-RT optional fields~\cite{gtfs_rt,kalman1960,achar2020}.
+
+\textbf{Frontend and maps.}
+React 18 and TypeScript implement the role views and bus contracts. Vite 6 bundles the client, Tailwind CSS styles it, and Leaflet draws attributed maps. Socket.IO delivers updates alongside REST snapshots. Recharts draws the Authority chart. Setu hosts DigiLocker and eKYC verification~\cite{osm_license}.
+
+\textbf{Verification.}
+pytest exercises gate states, tracking, density validation, replay alignment and model parsing. Event CSVs check the ONNX and PyTorch runs against reviewed trajectories. The hash check verifies the offline release contents, the host benchmarks record inference throughput, and the Vite build checks client bundling.
+
+Figure~\ref{fig:arch} in Chapter 4 shows how the tools and interfaces fit across the four layers.
+
+\clearpage
+\endgroup

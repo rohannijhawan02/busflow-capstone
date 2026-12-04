@@ -1,0 +1,662 @@
+% CPG 2026-50. Include from the report root.
+\clearpage
+\pghead{IMPLEMENTATION AND EXPERIMENTAL RESULTS}
+\vspace{-14pt}
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\makeatletter
+\let\cpgResultsMakeCaption\@makecaption
+\renewcommand{\@makecaption}[2]{{\fontsize{10}{12}\selectfont\cpgResultsMakeCaption{#1}{#2}}}
+\renewcommand{\fnum@figure}{FIGURE~\thefigure}
+\renewcommand{\fnum@table}{TABLE~\thetable}
+\newenvironment{cpgResultsFigure}
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\def\@captype{figure}}
+  {\end{minipage}\par\medskip}
+\newenvironment{cpgResultsTable}
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+   \def\@captype{table}\setlength{\abovecaptionskip}{0pt}\setlength{\belowcaptionskip}{5pt}}
+  {\end{minipage}\par\medskip}
+\makeatother
+
+\sech{5.1 Experimental Setup}
+
+\textbf{Windows verification host.}
+The edge pipeline ran on Windows 11 with OpenCV video decode and a 12th-generation Intel Core i7-12700H (14 cores, 20 logical processors). The headless release replay used ONNX Runtime 1.23.2 with the CPU execution provider and three inference threads. The host produced detector metrics, event CSVs and box caches, and ran 78 current edge tests and five doorway counter tests. The primary overhead recording, \texttt{CameraModule/}\allowbreak\texttt{video5.mp4}, is \(1920\times1080\), with 1,499 decoded frames at about 25.0167 fps. Reviewers identified six boarders and no exits. The source camera's overlay advanced from 17 IN / 4 OUT to 22 IN / 4 OUT, missing one of the reviewed boardings.
+
+\textbf{Model profiles.}
+The locked \texttt{tools/review\_bus.ps1} profile selects the PyTorch YOLOv8n checkpoint \texttt{head\_detector\_candidate\_v6.pt}~\cite{yolov8}. The Pi launcher \texttt{run.sh} selects its packaged export, \texttt{head\_detector\_v6.onnx}. Both use \(416\times416\) model inputs with confidence 0.20 and NMS IoU 0.45. The generic desktop CLI uses the older \texttt{head\_detector.pt} at 640 px with \texttt{configs/default.toml}. The public image benchmark uses 640 px, the official Part B benchmark uses 416 px, and the research density model uses 384 px. Gate coordinates remain in the \(1920\times1080\) reference frame. The checkpoint SHA-256 prefixes are \texttt{1f5f4cbbd993} (PyTorch) and \texttt{d7b698e5c1f3} (ONNX).
+
+\textbf{Edge target and calibration.}
+The package \texttt{bus-counter-}\allowbreak\texttt{raspberry-pi.zip} targets Raspberry Pi 4 or 5, Raspberry Pi OS Lite Trixie 64-bit, ARM64 and the standard GIL-enabled CPython 3.13. Its \texttt{configs/}\allowbreak\texttt{raspberry\_pi.toml} profile rejects a source-size mismatch. The finite gate spans \(x=300\)--\(1810\) and \(y=309\)--\(490\) source pixels at \(0^\circ\) with interior above. CLAHE is disabled and gamma is 1.0. OpenCV supports indexed USB capture, and Picamera2 supports CSI capture. The device self-test checks capture dimensions against the calibrated profile. The evaluation reports release integrity and Windows replay performance.
+
+\textbf{Transfer and integration scope.}
+Separate clips cover calibrated side and frontal entries, a Getty oblique view, an external overhead demo, a night frontal recording, an alighting prefix from PAMELA-UANDES, and empty and corridor footage. Each camera view needs its own gate placement and choice of head or full-body centroid. The frontend was built with Vite 6.3.5 under Node 24.22.1 and npm 11.19.1. The browser implements the REST and Socket.IO client contracts for NestJS. Delhi OTD VehiclePositions and static GTFS define the external integration inputs. The evaluation examines the server estimator through its algorithm specification and published route-level comparisons~\cite{gtfs_schedule,gtfs_rt,otd_docs,otd_realtime}.
+
+\clearpage
+\sech{5.2 Experimental Analysis}
+\nopagebreak[4]
+
+\subsection*{5.2.1 Data (Data Sources, Data Cleaning, Pruning,\\ and Feature Extraction Workflow)}
+
+The detection target is one class of head rectangles, including heads partly covered or partly occluded. The legacy \texttt{detection\_yolo} merger assigned the same class to head and body rectangles. That made a training label represent incompatible object extents and made the box centroid depend on annotation source. The head-only preparation therefore restricts the merger to Bus People Head Good, Bus Person Counter Rear and the local SCUT-HEAD Part A conversion. Visual inspection established that the SCUT VOC \texttt{person} tag described a head box. The conversion and merger check decoded dimensions, class, field count, finite coordinates and bounds, and require explicit empty files for background images. Table~\ref{tab:datasets} distinguishes raw availability from the subsets used for training and evaluation~\cite{scuthead2018,fdst2019}.
+
+\begin{cpgResultsTable}
+\caption{Dataset inventory, cleaned subsets and experimental roles.}
+\label{tab:datasets}
+{\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}
+  >{\raggedright\arraybackslash}p{0.30\linewidth}
+  >{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Source or processed set} & \textbf{Recorded scope} & \textbf{Use and preparation}\\
+\hline
+Bus People Head Good & 2,418 / 161 / 108 available & Head baseline uses 200 / 161 / 108. Added bus-head training images in v5.\\
+Bus Person Counter Rear & 79 / 15 / 11 images & Included in the head baseline. Its 11-image test has 26 labeled heads.\\
+SCUT-HEAD Part A & 2,000 raw JPG/XML pairs. Converted split 772 / 96 / 97. & Only the 965 locally converted images are available in YOLO form. The baseline uses 200 / 96 / 97.\\
+SCUT-HEAD Part B & 1,443 / 462 / 500 official & Recovered image dimensions for 62 zero-size XML records. Clean v7 uses 1,434 / 461 / 500 Part B images.\\
+FDST-style VIA & 9,004 train and 6,000 test same-stem pairs & Rectangle centers support density targets. The local folder has no validation split.\\
+Head-only baseline, v5 and v6 & 479 / 272 / 216\newline 1,691 / 272 / 216\newline 1,755 / 272 / 216 & The split sizes describe successive sets. The v5 expansion and v6 correction were applied to training files.\\
+Clean v7 research merge & 3,189 / 733 / 716 & SHA-256 cleaning retained the existing held-out files and all official Part B test images.\\
+Reference and external clips & \texttt{video5.mp4} and separately sourced footage & Main clip is a regression case with training corrections. Side, frontal, oblique, overhead, night, empty, corridor and alighting clips were reserved for transfer and diagnostic evaluation.\\
+\hline
+\end{tabularx}}
+\end{cpgResultsTable}
+
+The splits are listed in train / validation / test order wherever all three are available. The legacy mixed set contained 14,445 / 2,328 / 1,367 images. Other local sources include Bus Passenger Mask R-CNN for historical or separate supervision, the Overhead View and Chelkatun exports, KentKart for appearance research and a partial ChokePoint identity collection. These inventories do not expand the head detector's training claim. The matching Overhead View and Chelkatun inventories cannot establish two independent acquisitions, and the tracker has no appearance re-identification stage. The local FDST-style raw folders contain 9,015 JPEGs and 9,012 JSON files for train, and 6,004 JPEGs and 6,000 JSON files for test. Pair discovery uses the shared stem. Missing annotations are excluded, and a fresh density training run requires independent validation.
+
+The v6 label audit corrected a bag-versus-head error in frame 250. The rectangle \([845, 665, 990, 790]\) enclosed a bag area, while \([875, 900, 1075, 1080]\) enclosed the red-dupatta passenger's head. The corrected set replaced 12 bag-positive crops, marked the bag as a negative and added three wider correct contexts. V6 training contained 8,237 boxes and 92 explicitly empty images, with the reference validation and test files preserved. Retaining wider contexts helped keep the target distinguishable from clothing and strap fragments. The final model still produced some raw false boxes during the targeted review.
+
+For v7, an initial Part B merge gave 3,198 / 734 / 716 images and exact SHA-256 overlaps of 5 train--validation, 4 train--test and 1 validation--test. Cleaning excluded nine Part B training copies and one validation copy of identical image bytes, keeping test copies and the prior held-out files. The resulting 3,189 / 733 / 716 split had no exact cross-split copies or audited decode or label errors. The v6 and clean v7 audits still found 92 train--validation, 66 train--test and 30 validation--test shared source-video groups. Neighboring frames from the same sequence can share subjects, lighting and background after byte deduplication. This makes the public image results evidence on held-out images with limited independence from related sequences.
+
+For detector inference, boxes serve as discrete features. Their centers, confidence and dimensions feed association, and box centers in source pixels feed the doorway geometry. Density training uses YOLO box centers or VIA rectangle centers as points. For Gaussian targets the trainer normalizes each valid head kernel to unit mass even at a border and supervises map, tile and image totals. The learned-neck variant aligns frozen features from three YOLO neck resolutions and maps them through a trained head with dilated convolution and positive output~\cite{csrnet2018}. The 384 px profile records letterbox geometry. The evaluator crops pad regions and rescales predictions while conserving the mass. The Bayesian variant instead assigns predicted mass probabilistically to head centers or background and also supervises the image count~\cite{bayesian2019}.
+
+\subsection*{5.2.2 Performance Parameters}
+
+\textbf{Detector metrics.}
+Precision is \(TP/(TP+FP)\) and recall is \(TP/(TP+FN)\), with matches determined against labeled head boxes by intersection over union (IoU) and confidence. Average precision integrates the precision--recall curve. The reported mAP50 uses IoU 0.50 and mAP50--95 averages AP over the configured sweep from 0.50 to 0.95. These are image-level quantities. Directional passage requires that the same person remains associated at the doorway.
+
+\textbf{Density and event metrics.}
+Count MAE is the average of \(\left| \hat n_i-n_i\right|\), where \(\hat n_i\) is predicted density mass and \(n_i\) the reference head count in image \(i\). Spatial \(L_1\) measures absolute cellwise disagreement with the aligned reference map, summed over cells and averaged over images. The comparator spreads the same predicted mass uniformly within valid image content. This controls for count when comparing localization. For crossing events, each prediction may match one reference event of the same direction by nearest source frame within a predefined tolerance. Event precision is matched events divided by predictions, and event recall is matched events divided by reference events. Direction and identity are checked where the footage enables them. Timing error is the source frame or timestamp difference between matched events. Runtime parity checks agreement between two implementations on event direction and timing for the same source, independently of the human reference.
+
+\textbf{Throughput.}
+Processing FPS divides processed frames by timed pipeline work, excluding decode, render, export and playback waits. End-to-end FPS uses elapsed runtime for the complete configured run, including input and pipeline overhead. A detection-cache replay omits detector inference, so its processing FPS characterizes recounting work. The reported throughput applies to the Windows host and its replay configuration.
+
+\textbf{ETA quality of service.}
+For an independently observed arrival \(A_j\), signed error is \(e_j=\widehat A_j-A_j\). MAE is the mean \(\left| e_j\right|\), with the median and 90th percentile of \(\left| e_j\right|\) describing typical and tail error. Mean signed bias is positive for late predictions and negative for early ones. Usable coverage is the share of eligible predictions that supply a valid, unexpired ETA under the declared serving policy. Stale rate is the share of eligible opportunities where observations or estimates exceed the freshness policy. Unavailable and schedule-labelled fractions are tracked separately so they cannot disappear into average error. Event-to-client latency is elapsed time from a trusted source event to receipt of its corresponding revision at the client, using synchronized time or a checked clock offset. Report these by forecast horizon, route direction, traffic period and source, using predictions frozen before the observed arrival.
+
+\sech{5.3 Working of the Project}
+\nopagebreak[4]
+
+\subsection*{5.3.1 Procedural Workflow}
+
+Figure~\ref{fig:workflow} shows three input streams and their common publication boundary. Our experiments exercise the camera stream from recording to telemetry and verify the frontend build. The GNSS, Delhi and central processing stages describe the integration workflow.
+
+\textbf{Camera acquisition and calibration.}
+A recording is opened as a sequential frame source, or a USB/CSI camera is configured and checked against the doorway profile. The recording is the reproducible entry point used for the pilot evidence. Each frame keeps a source index so the model output, reference labels, CSV events and annotated output can be aligned. The gate is calibrated in the original frame, including its finite width, rotation and inward side. Camera movement, rescaling or a changed viewpoint requires a geometry check. A narrow gate can cut off valid walking paths near its ends. The reference experiment widened the accepted span and then locked it for comparisons so that a count change could be investigated against the model or track behavior.
+
+\begin{cpgResultsFigure}
+\cpgtikz{0.73\textheight}{tikz/fig_11_procedural_workflow.tex}
+\caption{Procedural workflow from acquisition through inference and dashboard rendering.}
+\label{fig:workflow}
+\end{cpgResultsFigure}
+
+\textbf{Box inference, identity and event accounting.}
+Optional lightness processing precedes inference. The head detector predicts boxes in its own input coordinates, and the runtime recovers source-pixel coordinates after letterboxing. The tracker maintains IDs between frames even when a useful box has a lower score. The state machine inspects observed tracks and accumulates evidence about an origin, passage through the strip or finite centerline, and confirmation on the opposite side. Crossing confirmation occurs later than the first arrival in the strip. A hesitant passenger who returns before confirmation leaves no accepted event. An optional density model can check whether the current head box or that ID's recent observations contain enough supporting mass. Only an accepted event changes the cumulative directional totals and current occupancy. The onboard count can be seeded for a loaded bus and is clamped at zero after each frame.
+
+\textbf{Reporting and review.}
+The publisher accumulates accepted deltas until the telemetry interval elapses and publishes JSON to stdout or configured MQTT. It also supplies the running count and diagnostic fields. For evaluation, the event CSV records when crossing decisions actually happened. The cache preserves source-aligned detections so geometry or gate behavior can be investigated without inference. Empty-cache and reversed-cache controls test response to absent tracks and reversed trajectories. Fresh reverse inference tests the entire detector-to-counter path on reversed playback. It retains the same camera and passengers. A separate camera recording is needed for physical alighting acceptance.
+
+\textbf{Position acquisition and source handling.}
+In the onboard GNSS workflow the GNSS receiver produces observations with UTC fix time, and the edge process buffers them independently of the camera workload. After a radio outage the latest eligible fix resumes live service before the older buffered observations are uploaded for replay. The Delhi path polls an authorized VehiclePositions protobuf and pairs normalized vehicle rows with a versioned static catalog. Feed-generation time and vehicle fix time remain separate. A stalled feed can carry an unchanged observation across multiple responses, which is useful for display age but cannot be counted as repeated vehicle progress. Sources use explicit fleet identity and a crosswalk for any genuine source switch. A route number alone is insufficient to substitute a Delhi bus for a local bus.
+
+\textbf{Route matching and ETA.}
+The importer resolves trip instances against routes, service dates, directions and ordered stops. It prepares a directed shape with stop anchors and a metric candidate index, if the geometry can be validated. The server scores an accepted observation's location, heading and continuity along that shape. The temporal filter supplies progress and speed, and a stop tracker turns credible observations into stop, link and dwell evidence. The spatial filter applies same-pattern peer evidence where eligible and updates a bus-specific residual from the current vehicle's measured pace. Downstream links return progressively toward their own references. The forecast adds remaining running time on the current link to intermediate dwells and subsequent link times. If route or observation quality becomes too weak, the ETA pipeline records a reason and falls back to bounded degradation, a usable schedule or an unavailable status.
+
+\textbf{Joining and serving state.}
+The MQTT-to-HTTP occupancy bridge contract associates each edge interval payload with a bus identity and measurement time. The Driver portal submits manual increments through a separate HTTP call. The v2 bus snapshot carries occupancy alongside position and ETA using independent observation times. Its revision identifies the committed state so clients can order REST responses and socket updates after reconnects. In the current browser, search uses stop and result requests. The selected tracking screen polls and receives matching \texttt{bus:update} messages, then interpolates the Leaflet marker. Driver and Authority consume full fleet rows and their applicable events. The displayed ETA comes from those bus rows. Crossing events use human-reviewed frame references. Stop-arrival accuracy and delivery latency require independently timed arrival and message records.
+
+\subsection*{5.3.2 Algorithmic Approaches Used}
+
+\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{Algorithm 1. Illumination-Normalized Head Detection and ByteTrack-Style Association}
+
+\smallskip
+Optional CLAHE modifies the LAB lightness channel, and optional gamma uses a cached lookup table. In the recorded pilot both were effectively off. During ONNX inference the adapter applies letterboxing, RGB normalization and class-0 decoding, recovers source pixels and performs NMS on raw output. The PyTorch path has its own model and box checks. The tracker follows the high- and lower-score association idea from ByteTrack with local greedy IoU and size-bounded distance matching, a width-ratio check and smoothed velocity~\cite{yolov8,bytetrack2022}. Lost tracks can support reacquisition. Counting uses currently observed tracks.
+
+{\fontsize{10}{12}\selectfont
+\begin{verbatim}
+INPUT frame, camera profile, detector, tracks
+Check source dimensions against the fixed calibration
+Apply enabled CLAHE and gamma operations
+Run detector and recover class-0 head boxes in source pixels
+Predict existing boxes from velocity; advance ages and lost counts
+Filter small boxes; partition detections by confidence
+Match strong boxes to predicted tracks using IoU, distance and size
+Match weaker boxes to the remaining tracks
+Initialize new tracks from eligible unmatched strong boxes
+Update measured boxes, velocity and observed history on matches
+Prune stale and overlapping duplicate tracks; return confirmed tracks
+\end{verbatim}
+}
+\end{minipage}\par\medskip
+
+\noindent\begin{minipage}{\linewidth}
+\noindent\textbf{Algorithm 2. Doorway Spatial State-Machine Counting, Temporal Density Gate, and Live Occupancy}
+
+\smallskip
+Figure~\ref{fig:door_geom} shows the gate in the source image, with exterior A below the strip, interior B above and a finite centerline. The green arrow is the configured IN direction. The marked centroid and right-hand schematic explain the two observations that complete the illustrated entry. The hesitation diagram shows a return to the origin side after only the first destination-side observation. That path cancels. The schematic trajectories explain the observed rules, while the camera overlay belongs to the source footage.
+
+\smallskip
+The spatial machine rotates centroids into the gate frame. Side classification uses a 5 px side margin and a 20 px lateral allowance. Evidence of traversal can be an observed point inside the finite strip or a trajectory segment intersecting its finite centerline. The pilot leaves inferred origin disabled, so a track first seen in the buffer must establish an observed side. Neutral observations clear confirmation progress, and predictions or missing tracks do not supply confirmed side observations. Each proposed crossing re-arms the spatial state on the destination side. A later density rejection leaves that state advanced.
+
+\smallskip
+The release runs with density disabled. In the research profile, the temporal gate corroborates a crossing using current-box mass of at least 0.25 head-equivalents or at least two supporting observed boxes for the same valid ID in the last 12 source frames. The tracker supplies that ID and its continuity. The strict profile drops history on a missing or predicted observation. The experimental gap profile tolerates one missing frame with consistent age and bounded reacquisition displacement. Geometry changes, invalid density, discontinuities and resets invalidate the history. Density flux is a separate diagnostic derived from density mass and RGB optical flow~\cite{peopleflows2022}. Only accepted track events contribute to the integer count.
+
+{\fontsize{10}{12}\selectfont
+\begin{verbatim}
+INITIALIZE onboard count from the supplied nonnegative value
+FOR each source frame:
+    If enabled, update density history and discard invalid evidence
+    FOR each confirmed, currently observed track:
+        Classify the centroid and record observed strip visits
+        IF origin unset: record a definite side and continue
+        IF on origin side: refresh origin and cancel pending evidence
+        ELSE IF neutral: clear opposite-side confirmations
+        ELSE:
+            Record this opposite-side observation
+            IF confirmed twice and strip or centerline evidence exists:
+                Propose IN for A to B or OUT for B to A
+                Re-arm on the destination side
+    Filter proposals by current-box or valid temporal support if enabled
+    Add accepted IN and OUT to totals and log decisions
+    Occupancy <- max(0, occupancy + accepted IN - accepted OUT)
+    Publish accumulated deltas when the interval is due
+\end{verbatim}
+}
+\end{minipage}\par
+
+\begin{cpgResultsFigure}
+\cpgtikz{0.73\textheight}{tikz/fig_13_doorway_geometry.tex}
+\caption{Frame 420 supplies the first interior observation for track 27. Frame 421 confirms the boarding. The lower sketch shows where a return to the entry side would cancel it.}
+\label{fig:door_geom}
+\end{cpgResultsFigure}
+
+
+\noindent\textbf{Algorithm 3. Route-Constrained Metric Map-Matching, Time-Domain and Spatial Pace Kalman Filtering, and Hybrid Multi-Stop ETA Prediction}
+
+Figure~\ref{fig:eta_flow} shows the route-constrained inference sequence. It begins by seeking a unique pattern and a trusted event time. An approved directed polyline and ordered stop anchors establish along-route distance \(s\) in metres. Duplicate vertices are removed. Valid GTFS distance fields can anchor stops directly after scale conversion. Otherwise, an ordered match to nearby edges must preserve increasing progress and distinct stop occurrences. An unresolved route, unusable geometry or untrusted fix time leads to the fallback branch.
+
+\begin{samepage}
+For fix \(\mathbf y_k\) and candidate metric edge from \(\mathbf a_i\) to \(\mathbf b_i\), let \(\mathbf d_i=\mathbf b_i-\mathbf a_i\) and \(C_i\) be the cumulative route length to \(\mathbf a_i\). Compute
+\nopagebreak[4]
+\[
+ u_i=\mathrm{clip}\left(
+ \frac{(\mathbf y_k-\mathbf a_i)^\top\mathbf d_i}{\mathbf d_i^\top\mathbf d_i},0,1
+ \right),\qquad
+ \mathbf q_i=\mathbf a_i+u_i\mathbf d_i,
+\]
+\[
+ s_i^*=C_i+u_i\left\|\mathbf d_i\right\|,\qquad
+ e_i=\left\|\mathbf y_k-\mathbf q_i\right\| .
+\]
+\par
+\end{samepage}
+The match cost adds normalized lateral error, circular heading discrepancy \(\Delta\theta_i\), and departure from predicted progress \(\hat s^-\) with variance \(P^-_{ss}\),
+\[
+ J_i=\left(\frac{e_i}{\sigma_\perp}\right)^2+
+ w_\theta\left(\frac{\Delta\theta_i}{\sigma_\theta}\right)^2+
+ \frac{(s_i^*-\hat s^-)^2}{P^-_{ss}+\sigma_s^2}.
+\]
+The measurement scales account for source quality and shape uncertainty. Heading receives zero weight when unavailable or unreliable at low speed. The progress term may be omitted at first acquisition. Reject wrong-pattern, out-of-corridor or implausible progress candidates before resolving the best along-route neighborhood. At overlapping branches or loops, closely competing neighborhoods require corroborating observations or a reliable trip or stop hint. This scoring design follows the principle of using sequence continuity to interpret noisy fixes~\cite{newson2009}.
+
+The temporal filter state is \(\mathbf x=[s,v]^\top\), with rate \(v\) in m/s. For event-time interval \(\Delta t\) and continuous white acceleration intensity \(q_a\), the state and covariance prediction are \(\mathbf x^-=F\mathbf x^+\) and \(P^-=FP^+F^\top+Q\), where
+\[
+ F=\left[\begin{array}{cc}1&\Delta t\\0&1\end{array}\right],
+ \qquad
+ Q=q_a\left[\begin{array}{cc}
+ \Delta t^3/3&\Delta t^2/2\\
+ \Delta t^2/2&\Delta t
+ \end{array}\right].
+\]
+For matched position use \(z=[s_i^*]\), \(H=[1\quad0]\). Include a directly measured, trusted ground speed consistent with the tangent when available, using \(z=[s_i^*,v_{\mathrm{GNSS}}]^\top\) and \(H=I_2\). With measurement covariance \(R\),
+\[
+ e=z-H\mathbf x^-,\qquad S=HP^-H^\top+R,\qquad
+ K=P^-H^\top S^{-1},\qquad \mathbf x^+=\mathbf x^-+Ke ,
+\]
+\[
+ P^+=(I-KH)P^-(I-KH)^\top+KRK^\top .
+\]
+A large normalized innovation \(e^\top S^{-1}e\) can reject the observation. During confirmed dwell the state holds at the stop anchor until observed departure. Prediction-only positions may serve a bounded coast interval, while accepted observations drive the ordered stop cursor~\cite{kalman1960}.
+
+For the next stop occurrence, require a fix within 25 m of the stop and within its along-route window. Confirm arrival with consecutive low-speed fixes or a trusted stopped hint for that occurrence, then date the arrival to the first credible entry. Confirm departure with forward progress beyond the 40 m exit threshold or a compatible moving hint corroborated by the next fix. Closely spaced fixes can bracket and interpolate a boundary crossing. Credible fixes bracketing the stop without service evidence record a pass-through with no dwell sample. A verified skip changes passenger eligibility and sets forecast dwell to zero while retaining travel through the link. An ambiguous crossing supplies no stop event or dwell sample.
+
+\begin{cpgResultsFigure}
+\cpgtikz{0.60\textheight}{tikz/fig_14_eta_map_matching_flow.tex}
+\caption{Metric map-matching, temporal tracking and spatial ETA flow.}
+\label{fig:eta_flow}
+\end{cpgResultsFigure}
+
+For stop-to-stop link \(i\), \(L_i=s_{i+1}-s_i\). A credible full link supplies its departure-to-arrival running time. A disjoint window inside the active running link supplies pace \(z_i=\Delta t/\Delta s\) in s/m. A zero-progress window indicates a hold and yields no pace sample. Use a pattern-specific reference \(m_i\) formed from available past travel times or an operating-speed default, with a decaying, sample-weighted correction from eligible recent peers. Exclude the target bus's own completed traversal from its peer aggregate. The bus-specific traffic state is residual \(r_i\) and pace \(p_i=m_i+r_i\). With midpoint spacing \(d_{i,i+1}\), configured correlation length \(\ell\) and limiting variance \(\sigma_\infty^2\), use the spatial transition
+\[
+ \phi_{i+1}=\exp(-d_{i,i+1}/\ell),\qquad
+ r_{i+1}^-=\phi_{i+1}r_i^+,\qquad
+ P_{i+1}^-=\phi_{i+1}^{2}P_i^++\sigma_\infty^2(1-\phi_{i+1}^{2}).
+\]
+Within the active link, a plausible \(z_i\) with variance \(R_i\) corrects the residual,
+\[
+ K_i=\frac{P_i^-}{P_i^-+R_i},\qquad
+ r_i^+=r_i^-+K_i(z_i-m_i-r_i^-),\qquad P_i^+=(1-K_i)P_i^- .
+\]
+When the active reference changes, add \(m_i^{\mathrm{old}}-m_i^{\mathrm{new}}\) to the residual so estimated pace stays continuous. Between updates on the same link, grow its variance with elapsed time. Downstream prediction works on a copy, with positive pace bounds. The stored filter advances on observed departure or credible passage and starts mid-route with zero residual and configured variance. The 25 m and 40 m radii, initial 800 m correlation length and noise, speed and freshness settings are the pilot configuration for route replay. Route geometry and stop anchors come from the validated catalog. The spatial recursion follows Achar et al.'s approach with configured first-order dependence~\cite{achar2020,vanajakshi2009}.
+
+At forecast time \(t_0\), for current link \(k\) and target occurrence \(j>k\), compute
+\[
+ T_{k,\mathrm{rem}}=\max(0,s_{k+1}-\hat s(t_0))\,\hat p_k,\qquad
+ \widehat A_j=t_0+T_{k,\mathrm{rem}}+
+                 \sum_{i=k+1}^{j-1}\bigl(\hat d_i+L_i\hat p_i\bigr),
+\]
+\[
+ \widehat{\mathrm{ETA}}_j=\max(0,\widehat A_j-t_0).
+\]
+Intermediate dwell \(\hat d_i\) uses trusted same-pattern stop episodes or a configured fallback. The sum ends before the target stop's dwell. When the bus is dwelling at stop \(k\), report \texttt{at\_stop} there and substitute remaining dwell plus \(L_k\hat p_k\) for the first term of the downstream forecast. Apply a verified departure hold by taking the later of arrival plus dwell and the hold time before adding the next running time. Coast within the validated link and stop before an unconfirmed anchor. For a prolonged hold, stale fix, ambiguous match or off-route vehicle, apply the defined fallback policy. Figure~\ref{fig:eta_flow} also shows how accepted link and dwell evidence informs later forecasts without deriving service events from an animated marker.
+
+{\fontsize{10}{12}\selectfont
+\begin{verbatim}
+ACTIVATE a validated catalog with directed geometry and stop anchors
+FOR each normalized, deduplicated, live-eligible observation:
+    Serialize by vehicle and arbitrate the observation source
+    Resolve trip and pattern; reset confirmed reassigned runs
+    IF time, identity or geometry is unusable:
+        Publish display position with schedule or unavailable ETA
+        Continue
+    Predict temporal progress and covariance at the fix time
+    Score candidate edges and gate the match and innovation
+    IF match is rejected:
+        Publish bounded coast or fallback; do not emit stop evidence
+        Continue
+    Correct position and update the ordered stop cursor
+    Persist credible arrivals, departures, passes and samples once
+    Update active pace from eligible observed progress
+    Freeze references and forecast downstream pace on a state copy
+    Accumulate remaining run time, dwell and downstream link times
+    Commit and serve a versioned snapshot with expiry and provenance
+ON expiry: refresh serving status without emitting a stop event
+\end{verbatim}
+}
+
+\subsection*{5.3.3 Project Deployment}
+
+Figure~\ref{fig:deploy} places camera inference on the Raspberry Pi, route and prediction services on the central server, authorized data and identity outside both, and dashboard rendering in the browser.
+
+\begin{cpgResultsFigure}
+\cpgtikz{0.73\textheight}{tikz/fig_12_deployment_diagram.tex}
+\caption{Raspberry Pi ARM64 release, NestJS backend services and BusFlow deployment.}
+\label{fig:deploy}
+\end{cpgResultsFigure}
+
+The ARM64 ZIP contains the runtime, calibrated profile, setup and launch scripts, smoke test, hash-locked requirements and 11 pinned wheels. The release manifest (\texttt{SHA256SUMS}) listed 36 files. Every checksum matched in the archive we checked. For offline installation, \texttt{setup.sh} verifies the manifest, points pip at the bundled wheels and passes \texttt{--no-index} and \texttt{--require-hashes}. The \texttt{head\_detector\_v6.onnx} export is 12,141,553 bytes (about 12.14 MB), with the same hash as the workspace export. The headless release uses ONNX Runtime 1.23.2 on CPU, with OpenCV, NumPy and MQTT support. CSI capture requires OS Picamera2.
+
+The deployment architecture assigns GPS ingestion, OTD collection, GTFS import, ETA and occupancy to NestJS, with REST and Socket.IO serving the portals. PostgreSQL provides durable storage and optional Redis shares current state. The OTD key stays on the server. The MQTT-to-HTTP bridge contract delivers camera interval payloads to \texttt{/telemetry/occupancy}. Release verification covered the offline ARM64 bundle and Windows host replay.
+
+Plain \texttt{npm ci} reported \texttt{ERESOLVE} because \texttt{react-leaflet} 5.0.0 expects React 19 while the app pins 18.2.0. The application imports Leaflet directly. Installation succeeded with \texttt{--legacy-peer-deps}. From the resolved checkout path, Vite produced \texttt{dist/index.html}, a 133.91 kB stylesheet and a 934.06 kB JavaScript bundle (272.62 kB gzip). The alias path had produced a Rollup asset-name error. The successful build warned about a chunk above 500 kB. Deployment requires the API address and map tiles.
+
+\subsection*{5.3.4 System Screenshots}
+
+The doorway research UI in Figure~\ref{fig:ss_vision} has two views. Panel (a) shows observed head boxes, IDs and trails around the cyan gate. Its prototype HUD reports accepted IN/OUT events and estimated occupancy. Panel (b) overlays head-density mass and keeps the gate and inward arrow visible. The recording's embedded U/D totals belong to the source camera and are separate from the prototype's counters.
+
+\begin{cpgResultsFigure}
+\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{figures/fig_19_prototype_vision_screenshots.png}
+\caption{Overhead RGB tracking HUD and research head-density view.}
+\label{fig:ss_vision}
+\end{cpgResultsFigure}
+
+Figure~\ref{fig:ss_frontend} shows archived BusFlow screens. In the Passenger tracking view (b), the bus has a marker and a named next stop, Qamruddin Nagar. The ETA display shows \texttt{N/A}, the interface state for an unavailable arrival prediction.
+
+\begin{cpgResultsFigure}
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{figures/fig_20_prototype_frontend_screenshots.png}
+\caption{Archived Passenger search and tracking, Driver, and Authority captures.}
+\label{fig:ss_frontend}
+\end{cpgResultsFigure}
+
+The Passenger search (a) lists buses by stop pair, with ETA placeholders for the visible rows. The Driver view (c) disables Remove at zero occupancy. The Authority map (d) shows fleet position and freshness summaries. The archived screens document portal behavior and the current Vite build establishes production build coverage. Connected acceptance uses the service cases in Table~\ref{tab:test_cases}.
+
+\sech{5.4 Testing Process}
+\nopagebreak[4]
+
+\subsection*{5.4.1 Test Plan}
+
+The evaluation ran a scoped verification suite across the current edge and doorway counter modules. Fresh v6 and v7 inference used locked reference geometry, human-reviewed crossings, and empty and reversed replay controls. Release checks covered a package smoke test and full-clip ONNX/PyTorch parity. The installed-camera acceptance protocol uses an empty doorway, one boarding, one alighting and a U-turn, with expected outputs of zero, one IN, one OUT and zero, respectively. Central service acceptance pairs ordered GPS and feed replay with independent stop-arrival references.
+
+\subsection*{5.4.2 Features to be Tested}
+
+Vision coverage includes label validation, preprocessing geometry, model output parsing, box fusion, identity association, finite crossings, event matching, density maps and losses, spatial and temporal gates, cache alignment, review controls and visualization. Release verification covers executable package contents, offline dependency integrity and blank-clip behavior. The browser coverage here is build-level. The connected acceptance cases cover REST and socket reconciliation, UI roles and provider flow, occupancy delivery and units, freshness, trip matching, fallback and stop ETA servicing.
+
+\subsection*{5.4.3 Test Strategy}
+
+Synthetic fixtures isolated individual crossing rules and data faults. Full recorded clips exercised detection, association and geometry together, with raw detections and event logs retained. Replay comparisons processed every source frame and held evaluator inputs, profile and checkpoint fixed when comparing mechanisms. External clips tested transfer within their documented annotation coverage. The field acceptance protocol uses synchronized logs as an independent reference for GPS and arrival behavior.
+
+\subsection*{5.4.4 Test Techniques}
+
+Boundary checks cover lateral gates, incomplete crossings, direction reversals, missing or predicted observations and one-frame density gaps. Empty-cache controls retain the images while removing detected tracks, and time reversal changes the expected sign for the same trajectory. Neither supplies an independently recorded alighting sample. Detector image tests use labeled rectangles and the event evaluator uses single-use direction-aware frame matches with a prespecified tolerance. The package smoke checks decode through CSV on a blank video, and a separate replay compares all matched ONNX and PyTorch event frames. The ETA acceptance protocol checks input, state and publication invariants before scoring forecasts against held-out observed arrival times.
+
+\subsection*{5.4.5 Test Cases}
+
+Table~\ref{tab:test_cases} links case groups to the Section 1.7 objectives. TC-01 through TC-15 cover the 83 passing pytest cases, grouping related modules by behavior. The paths are under \texttt{tests/} unless shown otherwise. TC-16 and TC-17 passed separately on the host. TC-18 through TC-23 define the connected and mounted acceptance protocol.
+
+{\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\linewidth}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{34pt}>{\raggedright\arraybackslash}p{48pt}p{23pt}
+  >{\raggedright\arraybackslash}p{0.30\linewidth}
+  >{\raggedright\arraybackslash}p{\dimexpr0.70\linewidth-137pt\relax}@{}}
+\caption{Edge verification, production build, release checks and connected acceptance cases.}\label{tab:test_cases}\\
+\hline
+\textbf{Case ID} & \textbf{Objective} & \textbf{Tests} & \textbf{Check or entry point} & \textbf{Expected result or coverage}\\
+\hline
+\endfirsthead
+\multicolumn{5}{@{}l@{}}{\textbf{TABLE~\thetable\ (continued)}}\\[3pt]
+\hline
+\textbf{Case ID} & \textbf{Objective} & \textbf{Tests} & \textbf{Check or entry point} & \textbf{Expected result or coverage}\\
+\hline
+\endhead
+\hline
+\endfoot
+TC-01 & O3, O7 & 4 & \texttt{test\_cache.py} & Frame dimensions, confidence and density alignment.\\
+TC-02 & O3, O7 & 10 & \texttt{test\_counting.py} & Complete and hesitant passage, nearby tracks, re-arm and finite rotated gates.\\
+TC-03 & O3, O7 & 4 & \texttt{test\_dataset\_}\allowbreak\texttt{preparation.py} & Reject malformed, missing and nonfinite labels. Preserve explicit background.\\
+TC-04 & O3, O7 & 7 & \texttt{test\_density\_}\allowbreak\texttt{evaluation.py}\newline\texttt{test\_density\_flow.py} & Mass alignment, rotated polygon, static RGB and flux direction.\\
+TC-05 & O3, O7 & 15 & \texttt{test\_density\_losses.py}\newline\texttt{test\_density\_training.py} & Target mass, gradients, transforms, invalid points and frozen features.\\
+TC-06 & O3, O7 & 5 & \texttt{test\_ensemble.py} & NMS and weighted fusion. Density creates no synthetic boxes.\\
+TC-07 & O3, O7 & 1 & \texttt{test\_event\_evaluation.py} & Match each reference event once and by direction.\\
+TC-08 & O3, O7 & 6 & \texttt{test\_fusion.py} & Monitor, agree or veto by mode. Handle missing density and gate direction.\\
+TC-09 & O4, O7 & 3 & \texttt{test\_model\_parsing.py} & ONNX shape override, raw decoding and unprojection.\\
+TC-10 & O3, O7 & 2 & \texttt{test\_reverse\_video\_}\allowbreak\texttt{decode.py} & Preserve source indices and RGB in both decode orders.\\
+TC-11 & O3, O7 & 2 & \texttt{test\_review\_controls.py}\newline\texttt{test\_visualization.py} & Enforce locked controls, finalize export and render a valid overlay.\\
+TC-12 & O3, O7 & 4 & \texttt{test\_spatial\_density\_}\allowbreak\texttt{validation.py} & Check opposing tracks, false parts, predicted boxes and separate CSV logs.\\
+TC-13 & O3, O7 & 14 & \texttt{test\_temporal\_density\_}\allowbreak\texttt{validation.py} & History expiry, repeated support, ID isolation and one-frame gaps.\\
+TC-14 & O3, O7 & 1 & \texttt{test\_tracking.py} & Assign different IDs to nearby heads.\\
+TC-15 & O3, O7 & 5 & \texttt{CameraModule/}\newline\texttt{test\_counter\_logic.py} & Gate orientation, reversal and one crossing until re-arm.\\
+TC-16 & O4, O7 & -- & Packaged ONNX smoke test & Blank MJPG input. Zero IN, OUT and occupancy, with no CSV events. Passed on Windows.\\
+TC-17 & O6, O7 & -- & Frontend production build & Install with peer override and emit Vite assets from the resolved checkout. Passed.\\
+TC-18 & O1, O2, O7 & -- & ETA replay and fallback & Match directed loops and branches, preserve order after restart and midnight, and degrade on missing geometry or stale feed. Keep a fresh stationary fix fresh.\\
+TC-19 & O3, O4, O5, O7 & -- & Mounted Pi and connected backend & Check independent IN and OUT, U-turn, live FPS, MQTT-to-HTTP delivery, sockets and authenticated sources.\\
+TC-20 & O3, O5, O7 & -- & Initial-load startup & Seed an onboard count of three with zero cumulative IN/OUT. One accepted OUT leaves two onboard.\\
+TC-21 & O1, O5, O7 & -- & Duplicate and stale message rejection & Replay duplicate, missing and out-of-order fixes and deltas around a manual adjustment. Apply each event once and preserve the latest revision and separate clocks.\\
+TC-22 & O5, O6, O7 & -- & Consistent occupancy units & Show 25 people as 50\% with a capacity of 50 across Passenger, Driver and Authority. Show only a person count when capacity is absent.\\
+TC-23 & O2, O5, O6, O7 & -- & Snapshot reconciliation & Deliver an older REST row after a socket update. Keep the newer ETA, occupancy, revision and observation ages across all roles.\\
+\end{longtable}}
+\subsection*{5.4.6 Test Results}
+
+The scoped verification suite reported \textbf{83 passed in 4.67 s}. It invoked \texttt{python -m pytest} with \texttt{-q -p no:cacheprovider} and both \texttt{tests} and \texttt{CameraModule/}\allowbreak\texttt{test\_}\allowbreak\texttt{counter\_}\allowbreak\texttt{logic.py}. The extracted release's Windows ONNX run processed all 12 frames of a blank \(1920\times1080\) MJPG clip encoded at 15 fps and printed \texttt{Smoke test OK}. The full-clip ONNX event comparison and cache controls are reported in Section 5.5. Frontend \texttt{vite build} completed in \textbf{8.31 s} from the resolved path. These results cover host replay, automated edge behavior and the production build. Table~\ref{tab:test_cases} records the separate field and connected-service acceptance criteria.
+
+
+\sech{5.5 Results and Discussions}
+\nopagebreak[4]
+
+\subsection*{Head detector and reference video}
+
+The public image set and official SCUT-HEAD Part B test are shown separately in Figure~\ref{fig:det_bench}. The curves below follow the six clean v7 training epochs on the expanded validation set. Table~\ref{tab:det_results} gives the image metrics and the reference-video outcomes. The public set is held out at image level, with the sequence overlap described in Section 5.2.1.
+
+The public set favors v6 on each of the four box metrics. V7 improves all four on the official Part B test after adding Part B training data. The two panels also differ in input resolution and test composition. On the small 11-image Bus Person Counter Rear subset with 26 heads, the original head model achieved mAP50 0.821 and the older passenger detector scored 0.387. That subset illustrates the value of matching the supervised target to the evaluation rectangles, with limited sample size.
+
+\begin{cpgResultsFigure}
+\includegraphics[width=\linewidth,height=0.73\textheight,keepaspectratio]{figures/fig_15_detector_benchmarks.png}
+\caption{Held-out image benchmarks and clean v7 validation curves. The public split shares source-video groups with training.}
+\label{fig:det_bench}
+\end{cpgResultsFigure}
+
+\begin{cpgResultsTable}
+\caption{Detector image metrics and reference-video crossing results.}
+\label{tab:det_results}
+{\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}p{0.18\linewidth}rrrr@{}}
+\hline
+\textbf{Image test and input} & \textbf{Checkpoint} & \textbf{Precision} & \textbf{Recall} & \textbf{mAP50} & \textbf{mAP50--95}\\
+\hline
+Public, 216 images, 2,827 heads, 640 px & Original head & 0.708 & 0.623 & 0.677 & 0.243\\
+Public, 640 px & v2 & 0.756 & 0.668 & 0.732 & 0.286\\
+Public, 640 px & v4 & 0.7752 & 0.6904 & 0.7549 & 0.2991\\
+Public, 640 px & v6 & 0.7878 & 0.7064 & 0.7665 & 0.3129\\
+Public, 640 px & v7 & 0.7572 & 0.6917 & 0.7530 & 0.3034\\
+Part B, 500 images, 9,446 heads, 416 px & v6 & 0.6683 & 0.5417 & 0.5729 & 0.2093\\
+Part B, 416 px & v7 & 0.8137 & 0.7001 & 0.7874 & 0.3904\\
+\hline
+\textbf{\texttt{video5.mp4} run} & \textbf{Forward} &
+\multicolumn{4}{l@{}}{\textbf{Evidence or qualification}}\\
+\hline
+Manual reference & 6 IN / 0 OUT & \multicolumn{4}{l@{}}{Six distinct boarders identified.}\\
+Original narrow gate & 2 IN / 0 OUT & \multicolumn{4}{l@{}}{Old detector/cache.}\\
+Wider gate with old detector & 5 IN / 0 OUT & \multicolumn{4}{l@{}}{Frames 346, 362, 420, 539, 646.}\\
+Final v3 & 7 IN / 0 OUT & \multicolumn{4}{l@{}}{Final training checkpoint.}\\
+v3 epoch-2 snapshot & 6 IN / 0 OUT & \multicolumn{4}{l@{}}{Earlier training snapshot.}\\
+v4 fresh review & 6 IN / 0 OUT & \multicolumn{4}{l@{}}{Six distinct reviewed boarders.}\\
+v5 early epoch-5-best & 5 IN / 0 OUT & \multicolumn{4}{l@{}}{Missed the red-dupatta crossing.}\\
+Early v6 & 7 IN / 0 OUT & \multicolumn{4}{l@{}}{False strap crossing at frame 366.}\\
+Final v6 PyTorch & 6 IN / 0 OUT & \multicolumn{4}{l@{}}{Frames 344, 362, 421, 539, 646, 709.}\\
+Packaged v6 ONNX, Windows & 6 IN / 0 OUT & \multicolumn{4}{l@{}}{Same event frames, final occupancy 6.}\\
+Final v7 PyTorch & 7 IN / 0 OUT & \multicolumn{4}{l@{}}{Extra event at frame 725.}\\
+\hline
+\end{tabularx}}
+\end{cpgResultsTable}
+
+The forward and reverse playback traces appear together in Figure~\ref{fig:count_timeline}.
+
+\begin{cpgResultsFigure}
+\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figures/fig_16_reference_count_timeline.png}
+\caption{Reference crossing steps for forward parity and the fresh reverse direction control. Reverse playback uses its own clock.}
+\label{fig:count_timeline}
+\end{cpgResultsFigure}
+
+We lined up the two event logs by source frame. PyTorch and the ONNX export each counted a boarding at frames 344, 362, 421, 539, 646 and 709. At frame 344, PyTorch assigned track ID 15 and ONNX assigned 17. Both recorded the first boarding at 13.751 s. The logs are \texttt{v6\_final\_bus\_events.csv} under \texttt{review/investigation/} and \texttt{pi\_release\_host\_events.csv} under \texttt{scratch/}. Both zero-start runs ended with six people onboard and zero OUT. The final v6 discrete model omitted the extra strap crossing seen in early v6. Fresh reverse inference yielded six OUT on the reversed footage. The final v6 cached controls produced six IN forward, zero empty events and six OUT in reverse.
+
+\subsection*{External transfer and failure cases}
+
+Source-specific calibration and body centroids recovered the completed side and frontal boardings missed by the head profiles. Table~\ref{tab:external_transfer} gives each camera's annotation scope alongside its result.
+
+\begin{cpgResultsTable}
+\caption{External transfer results and failure cases.}
+\label{tab:external_transfer}
+{\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}
+  >{\raggedright\arraybackslash}p{0.32\linewidth}
+  >{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Source and profile} & \textbf{Reference scope} & \textbf{Observed output}\\
+\hline
+Side \texttt{busoccupancy}\allowbreak\texttt{counter\_input.mp4}, 281 frames
+& Four completed boardings. A fifth person stayed outside at the end.
+& V4 head 2 IN / 0 OUT. Calibrated COCO person 4 IN / 0 OUT, four distinct IDs. Empty 0, reverse 4 OUT.\\
+Frontal \texttt{Kunal-ghogare\_\allowbreak busfinal.mp4}, 358 frames
+& Four completed boardings.
+& V4 head 2 IN / 0 OUT. Calibrated COCO person 4 IN / 0 OUT, four distinct IDs. Empty 0, reverse 4 OUT.\\
+Getty oblique, 888 frames, \(768\times432\)
+& Undercount found during review. Full trusted event labels unavailable.
+& Horizontal gate 0 events. Older \(-40^\circ\) gate 3 IN / 0 OUT at frames 360, 443, 594. V4 gave 3 events at 106, 446, 594.\\
+CODECRAFTERS overhead, 614 frames
+& Visible boarding in a \(374\times272\) active-picture crop. Whole-clip identities unfinished.
+& V6 head 0 IN / 0 OUT. Heads were intermittent and tracks could start beyond the gate.\\
+Prashanthgowda18 night frontal, 956 frames, \(768\times432\)
+& Visible boardings. Full independent count unavailable.
+& Initial head and gate profile logged zero events.\\
+PAMELA-UANDES alighting, 760 frames, \(352\times288\), 25 fps
+& Frames 0--139 contain five true exits, excluding the person already on the platform. Whole-clip truth and identity matches unavailable.
+& V6 head and COCO body each recovered 0/5 prefix exits. Full-clip output 0 IN / 2 OUT and 1 IN / 3 OUT, respectively. V7 output 0 IN / 7 OUT, with one event at frame 14 in the prefix.\\
+CODECRAFTERS empty and corridor clips
+& Five unseen frames selected from the empty clip for density checks. Corridor footage supports general-door diagnostics.
+& Empty-frame predicted mass is reported with the density results.\\
+\hline
+\end{tabularx}}
+\end{cpgResultsTable}
+
+The Getty runs yielded the same total with different event frames, so the total does not establish that the same people were counted. The independent alighting excerpt comes from the \href{https://videodatasets.org/PAMELA-UANDES/whole_data.html}{PAMELA-UANDES Overview preview}, recorded in a full-scale train laboratory and described by \href{https://doi.org/10.3390/s20216251}{Velastin et al.\ (Sensors, 2020, article 6251)}. The local \texttt{pamela\_prefix\_reference.json} labels frames 0--139. Both v6 heads and COCO bodies recovered 0/5 exits there. The full-clip outputs remain diagnostic because the remainder lacks labels. The calibrated boarding and reversal results establish performance on the reference clip. The labeled alighting excerpt identifies a transfer limitation for both profiles.
+
+\subsection*{Density estimation and crossing validation}
+
+On nine annotated main frames, the epoch-17 learned neck and the epoch-3 and epoch-7 Bayesian checkpoints gave count MAEs of 0.545 / 0.589 / 0.504 and spatial \(L_1\) values of 3.314 / 2.805 / 2.819, respectively (Figure~\ref{fig:density_tradeoff}(a)). The learned neck and final Bayesian uniform spatial baselines at the same predicted counts were 10.341 and 10.268. On four unseen frontal frames, count MAE was 0.998 / 1.136 / 1.104. The neck and final Bayesian frontal \(L_1\) values were 2.905 and 2.850. Across five unseen empty frames, mean predicted head mass fell from 0.159 through 0.022 to 0.0124. The final Bayesian model undercounted on the frontal sample, with a signed bias of \(-1.104\).
+
+\begin{cpgResultsFigure}
+\includegraphics[width=\linewidth,height=0.73\textheight,keepaspectratio]{figures/fig_17_density_validation_tradeoffs.png}
+\caption{Density-model frame metrics and counting validator replay controls.}
+\label{fig:density_tradeoff}
+\end{cpgResultsFigure}
+
+The cached controls reuse the same trajectories in forward and reverse playback. The empty control keeps the images and withholds detections. Table~\ref{tab:density_controls} gives the values summarized in Figure~\ref{fig:density_tradeoff}(b), with final v6 first and early v6 second in paired cells.
+
+\begin{cpgResultsTable}
+\caption{Density and validator control matrix on cached trajectories.}
+\label{tab:density_controls}
+{\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccc@{}}
+\hline
+\textbf{Density mode and cache} & \textbf{Forward IN} & \textbf{Empty events} & \textbf{Reverse OUT}\\
+\hline
+None, final v6 & 6 & 0 & 6\\
+Raw early v6 (no density) & 7 & 0 & 6\\
+Spatial neck, final v6 & 6 & 0 & 4\\
+Spatial neck, early v6 & 6 & 0 & 4\\
+Strict temporal neck, final / early & 6 / 6 & 0 / 0 & 6 / 5\\
+One-frame-gap temporal neck, final / early & 6 / 6 & 0 / 0 & 6 / 6\\
+Strict temporal Bayesian epoch 7, final / early & 6 / 6 & 0 / 0 & 6 / 5\\
+One-frame-gap temporal Bayesian epoch 7, final / early & 6 / 6 & 0 / 0 & 6 / 6\\
+\hline
+\end{tabularx}}
+\end{cpgResultsTable}
+
+The final-v6 spatial check rejected two real reversed trajectories with current-box mass 0.210 and 0.082 against a threshold of 0.25. At frame 366 the early-v6 tracker followed a strap. Its box held just 0.0113 head-equivalents, and the track had no recent observation to support a crossing. The strict temporal check rejected it, reducing the forward count from seven to six. On the reverse replay, that reset rule lost a genuine crossing at source frame 698 after one missing observation. Allowing one gap recovered it.
+
+A separate fresh locked v6 and neck temporal run processed 1,499 frames, recorded 6 IN / 0 OUT and logged no rejected events. The standalone shallow pyramid flux estimated 10.56571 IN / 0.94492 OUT on the same reference against 6 IN / 0 OUT. Those fractional diagnostics explain why the prototype kept discrete tracks as the occupancy source.
+
+\subsection*{ETA literature comparison and host throughput}
+
+Published results in Table~\ref{tab:eta_sota} cover different targets, routes, datasets and forecast horizons. Figure~\ref{fig:sota_fps}(a) shows the Copenhagen, Johor Bahru and Delhi MAEs on study-specific scales~\cite{petersen2019,kam2024,paliwal2019}. Rider catch margins describe waiting buffers, and Chennai's improvement frequencies compare two methods on the same trips. The capstone comparison examines estimator structure. Quantitative comparison requires shared forecast origins, targets and observed arrivals.
+
+\begin{cpgResultsTable}
+\caption{Published bus ETA results by study, prediction target and error measure.}
+\label{tab:eta_sota}
+{\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth}
+  >{\raggedright\arraybackslash}p{0.28\linewidth}
+  >{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Study} & \textbf{Setting and method} & \textbf{Reported finding}\\
+\hline
+Petersen et al.~\cite{petersen2019}
+& Table 2 (pp.~426--435). Copenhagen 4A, accumulated travel over 32 links, historical average and LSTM variants.
+& Historical average 3.23 min MAE, 4.35 min RMSE and 6.51\% MAPE. At the 15 min horizon, LSTM 2.48 min MAE and ConvLSTM 1.99 min MAE.\\
+Cathey and Dailey~\cite{cathey2003}
+& Table 1, p.~262. Schedule-only and AVL predictor in Portland and Seattle.
+& At a 90\% probability of catching the bus, schedule margins were 3.98 min and 11.03 min. At the 5 min AVL horizon they were 1.45 min and 1.35 min, respectively.\\
+Kumar et al.~\cite{kumar2017}
+& Chennai (pp.~358--367), exponential smoothing with Kalman filtering versus smoothing alone.
+& Adding the Kalman correction reduced section-time MAPE on 100 of 105 trips. The combined method had lower arrival-time MAPE on four of the five days.\\
+Achar et al.~\cite{achar2020}
+& Chennai field data (pp.~1298--1307), spatial Kalman prediction.
+& Field evaluation is described. No numerical error is quoted from the accessible primary abstract.\\
+Kam et al.~\cite{kam2024}
+& Table 3 (pp.~467--472). Two services in the Johor Bahru area, boosting with cyclical time features.
+& LightGBM 30.07 s MAE and 45.60 s RMSE. XGBoost 37.81 s MAE and 58.48 s RMSE.\\
+Paliwal and Biyani~\cite{paliwal2019}
+& Table II, Route 1 (pp.~3076--3081). Delhi route-specific study.
+& LSTM baseline 38.59 s MAE and masked CNN 30.40 s MAE on the study target.\\
+Capstone ETA pipeline
+& Structural comparison of the estimator and fallback policy.
+& Route-constrained temporal and spatial Kalman estimators with ordered stop tracking and schedule fallback, evaluated structurally against the published route-level baselines above.\\
+\hline
+\end{tabularx}}
+\end{cpgResultsTable}
+
+The Windows release verification logged 10.71 processing FPS and 9.22 end-to-end FPS in \texttt{pi\_release\_host\_run.log}. The other packaged ONNX run recorded 10.18 and 9.04 FPS (Figure~\ref{fig:sota_fps}(b)). Fresh PyTorch with temporal density logged 2.39 processing FPS. A separate v6 detection-cache recount reached 1,702.56 processing FPS with inference already complete.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth,height=0.73\textheight,keepaspectratio]{figures/fig_18_transfer_and_fps_summary.png}
+\caption{Published ETA benchmarks and measured Windows host counting throughput.}
+\label{fig:sota_fps}
+\end{figure}
+
+\sech{5.6 Inferences Drawn}
+\nopagebreak[4]
+
+\textbf{The doorway result drove model selection.}
+Widening the original gate recovered three boardings near its ends, leaving one missed. The v6 label audit then found crops that marked a bag as a head and omitted a covered passenger's head. Final v6 recovered all six reviewed boardings and passed the empty and reverse controls. V7 had higher Part B mAP50 and fewer reviewed raw false regions, yet it missed more blue/green-dupatta head observations and produced an extra crossing on the reference clip. We selected v6 for the pilot on that event evidence.
+
+\textbf{Byte-clean splits still share visual context.}
+SHA-256 pruning prevents exact duplicates from inflating a held-out split. Frames from a shared video group can still repeat the camera, subjects and appearance close to a training frame. The persistent group overlap and training corrections from the reference clip limit generalization claims. The external cases show that changes in vantage, object target and gate geometry alter the result. Sequence-disjoint clips with independently annotated crossings provide the reference for evaluating a new mounting.
+
+\textbf{Density introduces an operating trade-off.}
+The Bayesian objective, increased exposure to verified empty frames and explicit background penalty plausibly explain the low empty-frame mass. On the unseen frontal sample, the same checkpoint underestimated heads and count MAE increased relative to the neck. These runs changed both the target loss and the training sample mix, so they cannot isolate either effect. Temporal support can rescue a real crossing with a weak current box, while strict resets discard unsafe history. A short gap exception recovered the tested reversal, but a smooth ID switch among overlapping heads could still carry plausible support to the wrong person. The packaged detector uses the verified discrete crossing path.
+
+\textbf{ETA cold start depends on route geometry and service identity.}
+The temporal filter stabilizes position. The spatial filter carries a traffic residual to nearby links and returns distant predictions toward local defaults~\cite{achar2020}. A route catalog, operating speed and observed progress can seed estimates for a fleet with sparse history. Delhi OTD's principal static file list omits \texttt{shapes.txt}~\cite{otd_docs}. Without a validated shape, live match distance, anchors and pace require an approved road-following polyline. A stop schematic can still display route context, and a usable timetable can supply a labelled fallback.
+
+\textbf{Occupancy telemetry carries its own units and observation time.}
+The edge publishes interval deltas and an integer count. Driver HTTP deltas enter separately. The integration contract identifies the bus, trip, source and measurement time, with deduplication for retries. Separate count and capacity fields give each portal a common basis for the occupancy percentage. Position retains its own freshness timestamp when a count arrives.
+
+\sech{5.7 Validation of Objectives}
+\nopagebreak[4]
+
+Table~\ref{tab:obj_validation} maps O1 through O7 to the objectives in Section 1.7. Each status reflects the evidence reported for that objective.
+
+{\fontsize{10}{11.5}\selectfont
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\linewidth}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}
+  >{\raggedright\arraybackslash}p{\dimexpr0.52\linewidth-16pt\relax}
+  >{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+\caption{Validation of the seven project objectives.}\label{tab:obj_validation}\\
+\hline
+\textbf{Section 1.7 objective} & \textbf{Evaluation evidence} & \textbf{Status}\\
+\hline
+\endfirsthead
+\multicolumn{3}{@{}l@{}}{\textbf{TABLE~\thetable\ (continued)}}\\[3pt]
+\hline
+\textbf{Section 1.7 objective} & \textbf{Evaluation evidence} & \textbf{Status}\\
+\hline
+\endhead
+\hline
+\endfoot
+O1. Onboard GNSS and common Delhi OTD ingestion contract
+& The ingestion architecture defines onboard GNSS upload, Delhi OTD GTFS-RT normalization and vehicle arbitration. The Leaflet portals render positions supplied through the client contract.
+& Architecture defined, visualization implemented\\
+O2. Stop-specific ETA design with map-matching, spatial pace, dwell and fallback
+& Route-constrained metric map-matching, a time-domain Kalman filter, an ordered stop cursor, a spatial pace filter and schedule fallback form the estimator. Table~\ref{tab:eta_sota} compares its structure with published approaches.
+& Algorithm specified and compared\\
+O3. Train the head detector and count directional crossings
+& The head-only YOLOv8n detector, ByteTrack-style tracker and calibrated doorway state machine recovered all six reviewed boardings on the reference clip. Crossing validation also covered empty and reversal controls.
+& Implemented \& Benchmarked\\
+O4. Package ONNX and edge runtime for offline Raspberry Pi ARM64 install
+& The offline Raspberry Pi ARM64 Trixie bundle includes a pinned wheelhouse and SHA-256 manifest. ONNX Runtime matched the PyTorch reference crossing events in the Windows host replay.
+& Packaged \& Verified\\
+O5. Specify NestJS, PostgreSQL, optional Redis and telemetry
+& NestJS REST and Socket.IO contracts define the portal interface. The PostgreSQL schema, optional Redis state and MQTT-to-HTTP occupancy bridge complete the service architecture.
+& Contracts documented, client implemented\\
+O6. Build Passenger, Driver and Authority portals
+& The Passenger, Driver and Authority portals use React 18 and Leaflet. Vite compiled all three portals in the production build.
+& Implemented \& Build-Verified\\
+O7. Evaluate with audits, event replay, parity, tests and a field plan
+& Detector and density comparisons, ONNX parity replays, 83/83 passing automated tests, measured host throughput and the ETA literature synthesis provide the evaluation record.
+& Verified across the automated suite (83/83 passed)\\
+\end{longtable}}
+\clearpage
+\endgroup
+

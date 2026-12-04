@@ -1,0 +1,234 @@
+.poster-chart {
+  --chart-track: #e8edf1;
+  color: var(--ink);
+  font-size: 18pt;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.06;
+  print-color-adjust: exact;
+}
+
+.poster-chart p {
+  margin: 0;
+}
+
+.poster-chart table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font: inherit;
+}
+
+.poster-chart caption {
+  margin: 0;
+  padding: 0 0 0.4mm;
+  text-align: left;
+}
+
+.poster-chart caption > span,
+.poster-chart__detector caption > strong {
+  display: block;
+}
+
+.poster-chart th,
+.poster-chart td {
+  padding: 0;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.poster-chart th {
+  font-weight: 600;
+}
+
+.poster-chart__note strong {
+  color: var(--green);
+}
+
+.poster-chart__detectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5mm;
+  margin-bottom: 2mm;
+}
+
+.poster-chart__detector caption {
+  padding-bottom: .7mm;
+}
+
+.poster-chart__detector caption span {
+  letter-spacing: -.015em;
+}
+
+.poster-chart__detector tfoot td:last-child {
+  padding-left: .7mm;
+}
+
+.poster-chart__detector-model {
+  width: 9mm;
+}
+
+.poster-chart__value {
+  width: 18mm;
+}
+
+.poster-chart td:last-child {
+  text-align: right;
+}
+
+.poster-chart__track {
+  display: block;
+  box-sizing: border-box;
+  height: 2.7mm;
+  border-left: 0.35mm solid var(--ink);
+  background: var(--chart-track);
+}
+
+.poster-chart__bar {
+  display: block;
+  height: 100%;
+}
+
+.poster-chart__bar--navy {
+  background: var(--navy);
+}
+
+.poster-chart__bar--green {
+  background: var(--green);
+}
+
+.poster-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  border-top: 0.25mm solid var(--line);
+  font-weight: 400;
+}
+
+.poster-chart__throughput-label {
+  width: 34mm;
+}
+
+.poster-chart__throughput-value {
+  width: 33mm;
+}
+
+.poster-chart p.poster-chart__note {
+  margin-top: 1.3mm;
+}
+
+.poster-chart__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.poster-crossing {
+  margin-bottom: 1.5mm;
+}
+
+.poster-crossing-plot {
+  --plot-height: 28mm;
+  display: grid;
+  grid-template: var(--plot-height) auto / 7mm minmax(0, 1fr);
+  margin-top: 2.5mm;
+  padding-right: 1.5mm;
+}
+
+.poster-crossing-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block: -.55em;
+}
+
+.poster-crossing-grid {
+  position: relative;
+  border: 0 solid var(--navy);
+  border-width: 0 0 .25mm .25mm;
+}
+
+.poster-crossing-grid::before {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  border-top: .25mm solid var(--line);
+  content: '';
+}
+
+.poster-crossing-arrowheads {
+  position: absolute;
+  inset: 0;
+}
+
+.poster-crossing-arrowheads::before,
+.poster-crossing-arrowheads::after {
+  position: absolute;
+  content: '';
+}
+
+.poster-crossing-arrowheads::before {
+  bottom: -.125mm;
+  left: 100%;
+  translate: 0 50%;
+  border-block: .8mm solid transparent;
+  border-left: 1.25mm solid var(--navy);
+}
+
+.poster-crossing-arrowheads::after {
+  top: -1.25mm;
+  left: -.125mm;
+  translate: -50% 0;
+  border-inline: .8mm solid transparent;
+  border-bottom: 1.25mm solid var(--navy);
+}
+
+.poster-crossing-step {
+  position: absolute;
+  height: .7mm;
+  background: var(--green);
+}
+
+.poster-crossing-step:not(:first-child)::before {
+  position: absolute;
+  top: 0;
+  left: -.15mm;
+  width: .7mm;
+  height: calc(var(--plot-height) / var(--crossing-count));
+  background: var(--green);
+  content: '';
+}
+
+.poster-crossing-x {
+  position: relative;
+  grid-column: 2;
+  min-height: 1.25em;
+}
+
+.poster-crossing-x span {
+  position: absolute;
+  top: .7mm;
+  translate: -50%;
+}
+
+.poster-crossing-x span:first-child {
+  translate: 0;
+}
+
+.poster-crossing-x span:last-child {
+  translate: -100%;
+}
+
+.poster-chart .poster-crossing-axis {
+  margin-left: 7mm;
+  text-align: center;
+}
+
+.poster-chart .poster-crossing-y-title {
+  margin-top: .8mm;
+  margin-left: 7mm;
+}

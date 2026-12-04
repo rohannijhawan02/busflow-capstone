@@ -1,0 +1,52 @@
+\begin{tikzpicture}[
+  x=1.65cm, y=-1cm, line width=.4pt,
+  participant/.style={draw, fill=black!6, minimum width=1.54cm,
+    minimum height=.66cm, align=center, inner sep=2pt, font=\rmfamily\bfseries\scriptsize},
+  lifeline/.style={densely dashed, line width=.3pt},
+  message/.style={-{Latex[length=2mm,width=1.35mm]}},
+  label text/.style={fill=white, align=center, inner sep=1.4pt, font=\rmfamily\scriptsize},
+  note/.style={draw, fill=white, align=left, inner sep=4pt, font=\rmfamily\scriptsize}
+]
+  \foreach \participantText [count=\i from 0] in {
+    {Pi GNSS /\\Delhi OTD},
+    {Ingest \&\\normalize},
+    {Metric\\map-match},
+    {Time-domain\\Kalman},
+    {Ordered\\stop tracker},
+    {Spatial\\pace Kalman},
+    {Versioned\\snapshot},
+    {REST /\\Socket.IO},
+    {\fontsize{5.7pt}{6.5pt}\selectfont MovementEngine},
+    {Leaflet}
+  } {
+    \node[participant] (p\i) at (\i,0) {\participantText};
+    \draw[lifeline] (p\i.south) -- (\i,8.58);
+  }
+
+  \draw[message] (0,.99) -- node[label text,above,yshift=1.4pt] {Fix / VehiclePositions} (1,.99);
+  \draw[message] (1,1.51) -- (1.18,1.51) --
+    node[label text,right] {Validate, deduplicate and arbitrate by vehicle} (1.18,1.75) -- (1,1.75);
+  \draw[message] (1,2.24) -- node[label text,above,yshift=1.4pt] {Trusted fix + route pattern} (2,2.24);
+  \draw[message,dashed] (3,2.81) --
+    node[label text,above,yshift=1.4pt] {Predicted progress + covariance for candidate scoring} (2,2.81);
+  \draw[message] (2,3.38) --
+    node[label text,above,yshift=1.4pt] {Matched progress (m) + optional speed (m/s)} (3,3.38);
+  \draw[message] (3,3.95) --
+    node[label text,above,yshift=1.4pt] {Filtered progress, speed and fix time} (4,3.95);
+  \draw[message] (4,4.52) --
+    node[label text,above,yshift=1.4pt] {Current link, pace windows and dwell} (5,4.52);
+  \draw[message] (5,5.04) -- (5.18,5.04) --
+    node[label text,right] {Correct active residual and predict next links} (5.18,5.28) -- (5,5.28);
+  \draw[message] (5,5.77) --
+    node[label text,above,yshift=1.4pt] {Stop arrivals, ETA mode and freshness} (6,5.77);
+  \draw[message] (6,6.34) -- node[label text,above,yshift=1.4pt] {Commit one revision} (7,6.34);
+  \draw[message] (7,6.91) --
+    node[label text,above,yshift=1.4pt] {REST response or \texttt{bus:update}} (8,6.91);
+  \draw[message] (8,7.48) --
+    node[label text,above,yshift=1.4pt] {Interpolate and render marker} (9,7.48);
+  \node[label text,left] at (9.34,8.13) {ETA comes from the bus snapshot.};
+
+  \node[note,text width=15.5cm] at (4.5,9.02)
+    {For a stale, ambiguous or off-route fix, show a raw or last trusted marker
+     and serve bounded coast, schedule, or unavailable.};
+\end{tikzpicture}

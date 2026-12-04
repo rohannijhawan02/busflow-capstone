@@ -1,0 +1,75 @@
+\begin{tikzpicture}[
+  x=1cm, y=-1cm, line width=.4pt,
+  every node/.style={font=\rmfamily\small, align=center},
+  action/.style={draw, rounded corners=2pt, fill=white, minimum width=2.95cm,
+    minimum height=.69cm, inner sep=3pt},
+  decision/.style={diamond, draw, fill=white, aspect=3.45, inner sep=1pt,
+    font=\rmfamily\scriptsize},
+  flow/.style={-{Latex[length=2mm,width=1.35mm]}},
+  guard/.style={fill=white, inner sep=1.5pt, font=\rmfamily\scriptsize},
+  initial/.style={circle, fill=black, inner sep=0pt, minimum size=2.7mm}
+]
+  \foreach \i in {0,...,3} {
+    \draw[fill=black!4] (4*\i,0) rectangle (4*\i+4,12.2);
+    \draw[fill=black!8] (4*\i,0) rectangle (4*\i+4,.81);
+  }
+  \begin{scope}[every node/.append style={font=\rmfamily\bfseries\scriptsize}]
+    \node at (2,.405) {Passenger};
+    \node at (6,.405) {BusFlow frontend};
+    \node at (10,.405) {NestJS backend};
+    \node at (14,.405) {External services\\(OTD / Setu)};
+  \end{scope}
+
+  \node[initial] (start) at (2,1.05) {};
+  \node[action] (choose) at (2,1.75) {Choose Passenger};
+  \node[action] (signin) at (6,1.75) {Open role sign-in};
+  \node[decision,minimum width=2.95cm] (hosted) at (10,1.75) {Hosted identity?};
+  \node[action] (setu) at (14,1.75) {Setu consent / OTP};
+  \node[action] (session) at (10,3.02) {Return passenger\\session};
+  \node[action] (passenger) at (6,3.02) {Open \texttt{/passenger}};
+  \node[action] (type) at (2,4.13) {Type source and\\destination ($\geq 2$ chars)};
+  \node[action] (suggest) at (6,4.13) {Request matching\\stop suggestions};
+  \node[action] (stops) at (10,4.13) {\texttt{GET /route/stops}};
+  \node[action] (catalog) at (14,4.13) {Static GTFS\\stop catalog};
+  \node[action] (search) at (2,5.69) {Choose both stops\\and search};
+  \node[action] (ids) at (6,5.69) {Send selected\\stop IDs};
+  \node[action] (buses) at (10,5.69) {\texttt{GET /route/buses}};
+  \node[action] (feed) at (14,5.69) {Delhi vehicle\\position feed};
+  \node[action] (empty) at (6,6.95) {Show empty state};
+  \node[decision,minimum width=2.95cm] (matches) at (6,8.24) {Matching buses?};
+  \node[action] (select) at (2,8.24) {Filter by ID / select bus};
+  \node[action] (track) at (6,9.59) {Open tracking\\for the selected ID};
+  \node[action,text width=3.35cm] (updates) at (10,9.59)
+    {\texttt{GET /buses/:id}\\every 5\,s and\\Socket.IO \texttt{bus:update}};
+  \node[action] (render) at (6,10.96) {Render map, ETA,\\next stop and occupancy};
+  \node[action] (follow) at (2,10.96) {Follow bus and\\check arrival};
+  \node[circle,draw,fill=white,inner sep=0pt,minimum size=3.8mm] (finish) at (2,11.83) {};
+  \fill (finish.center) circle[radius=1.15mm];
+
+  \draw[flow] (start) -- (choose);
+  \draw[flow] (choose) -- (signin);
+  \draw[flow] (signin) -- (hosted);
+  \draw[flow] (hosted) -- node[guard,above,yshift=.8pt] {Yes} (setu);
+  \draw[flow] (hosted) -- node[guard,left] {Local login} (session);
+  \draw[flow] (setu.south) |- node[guard,above,pos=.76] {Callback exchange} (session.east);
+  \draw[flow] (session) -- (passenger);
+  \draw[flow] (passenger.west) -| (type.north);
+  \draw[flow] (type) -- (suggest);
+  \draw[flow] (suggest) -- (stops);
+  \draw[flow] (catalog) -- (stops);
+  \draw[flow] (stops.south) -- (10,5.04) --
+    node[guard,above,yshift=.8pt,fill=none] {Suggestions with route codes} (2,5.04) -- (search.north);
+  \draw[flow] (search) -- (ids);
+  \draw[flow] (ids) -- (buses);
+  \draw[flow] (feed) -- (buses);
+  \draw[flow] (buses.south) |- (matches.east);
+  \draw[flow] (matches) -- node[guard,above,yshift=.8pt] {Yes} (select);
+  \draw[flow] (matches) -- node[guard,right] {No} (empty);
+  \draw[flow,dashed] (empty.west) -- node[guard,above,yshift=.8pt] {Revise stop pair}
+    (.22,6.95) |- (search.west);
+  \draw[flow] (select.south) |- (track.west);
+  \draw[flow] (track) -- (updates);
+  \draw[flow] (updates.south) |- node[guard,above,pos=.75] {Bus snapshots} (render.east);
+  \draw[flow] (render) -- (follow);
+  \draw[flow] (follow) -- (finish);
+\end{tikzpicture}

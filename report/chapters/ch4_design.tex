@@ -1,0 +1,182 @@
+% CPG 2026-50. Include from the report root.
+\clearpage
+\pghead{DESIGN SPECIFICATIONS}
+\vspace{-14pt}
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\makeatletter
+\let\cpgDesignMakeCaption\@makecaption
+\renewcommand{\@makecaption}[2]{{\fontsize{10}{12}\selectfont\cpgDesignMakeCaption{#1}{#2}}}
+\renewcommand{\fnum@figure}{FIGURE~\thefigure}
+\newenvironment{cpgDesignFigure}
+  {\par\medskip\noindent\begin{minipage}{\linewidth}\centering\def\@captype{figure}}
+  {\end{minipage}\par\medskip}
+\makeatother
+% Figures flow sequentially from Chapter 3.
+
+\sech{4.1 System Architecture}
+
+A fresh doorway count can arrive while the last GNSS fix is already old. Figure~\ref{fig:arch} traces those two readings from their sources to the bus record, which keeps a separate observation time and source for each. The four layers cover the onboard edge, external data and identity services, the central server and the BusFlow client.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.73\textheight}{tikz/fig_02_system_architecture.tex}
+\caption{Four-layer architecture and independent position and occupancy paths.}
+\label{fig:arch}
+\end{cpgDesignFigure}
+
+\textbf{Onboard bus edge.}
+The camera path decodes an overhead RGB view, detects heads with YOLOv8n, associates boxes into observed tracks and confirms crossings through a calibrated finite doorway. Accepted entries and exits update an integer count. The Python runtime emits interval JSON to stdout or to a configured MQTT broker. Its image-space measurements are head locations and trajectories~\cite{yolov8,bytetrack2022}. The separate GNSS acquisition path reads WGS-84 positions, UTC fix time, ground speed and course over UART or USB and sends the latest valid fix to \texttt{POST /telemetry/gps} over authenticated HTTPS. A persistent queue retains observations during a radio outage. The latest valid observation resumes live service first, with older packets marked for replay. Device-session and sequence identifiers support deduplication. The acquisition process is independent of camera inference, so the camera workload need not determine the cadence of GPS observations~\cite{gpsd_json}.
+
+\textbf{External data and identity.}
+An authorized central collector fetches Delhi Open Transit Data (OTD) VehiclePositions as GTFS-Realtime protobuf, then normalize vehicle descriptors, position timestamps and any trip or stop hints present. Static GTFS provides service calendars and the route, trip and stop-order catalog. Delhi's documentation describes approximate stop times and does not list \texttt{shapes.txt} among its principal files. Route-constrained prediction uses a validated supplied shape or an approved road-following route polyline. The client can display a schematic line connecting stop coordinates while geometry is unavailable. Delhi vehicles and the local municipal fleet retain separate identities and route statistics~\cite{gtfs_schedule,gtfs_rt,otd_docs,otd_static,otd_realtime}. The diagram also shows Setu for hosted DigiLocker or Aadhaar eKYC sign-in. The browser starts the flow, redirects to the returned provider URL, and exchanges the callback request ID for a session at the backend. Local sign-in is a backend-configured alternative.
+
+\textbf{Central server.}
+The NestJS/PostgreSQL backend with optional Redis validates and deduplicates fixes, reconciles sources by canonical vehicle identity and resolves a trip instance and directed route pattern. The ETA worker scores candidate shape edges in metric coordinates and updates along-route progress and speed with a time-domain Kalman filter. An ordered stop tracker produces arrival, pass and departure evidence. The spatial pace filter combines current progress, eligible peer traversals and route defaults to predict arrivals at the remaining stops~\cite{newson2009,kalman1960,achar2020}. PostgreSQL holds durable operational records. The versioned snapshot carries position, ETA mode and freshness, with occupancy joined by bus and its own measurement time. Committing one revision before publication lets REST and Socket.IO use a common serving state.
+
+\textbf{BusFlow client.}
+The Vite-built React application uses Leaflet to present positions and route context. The passenger screens search and track buses. The Driver screen selects a bus, provides manual count controls and submits emergency alerts. Authority views combine a fleet map, recent bus rows, analytics and emergency alerts. A solid connection carries REST reads and \texttt{bus:update} snapshots. The UI formats the backend ETA field. Its animation interpolates map positions between updates.
+
+The solid connections in Figure~\ref{fig:arch} trace the GNSS upload, Delhi feed, ETA worker and snapshot delivery paths, while the dotted connections denote authentication and database persistence. Dashed arrows mark the independent occupancy path from the camera and the browser. The browser implements the manual \texttt{POST /telemetry/occupancy} call. The edge telemetry bridge is the MQTT-to-HTTP adapter in this architecture. It maps camera interval reports to the occupancy endpoint with a bus identity and measurement time. Chapter 5 reports the camera replays, the Windows host checks of the Raspberry Pi release and the frontend production build.
+
+\clearpage
+\sech{4.2 Design Level Diagrams}
+\nopagebreak[4]
+
+\subsection*{4.2.1 Overall Use Case Diagram}
+
+Passenger, Driver and Authority enter BusFlow through role-specific portals. Figure~\ref{fig:usecase} shows what each can do. A passenger searches by stop pair and checks a selected bus's position, ETA and occupancy. Driver staff can adjust the count or report an emergency. The Authority actor monitors the fleet, reviews analytics and sees emergency alerts. The UML inclusion arrow indicates that fleet monitoring includes viewing occupancy in the fleet rows and map popups.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.73\textheight}{tikz/fig_03_use_case_diagram.tex}
+\caption{Human actors, portal use cases and external service integrations.}
+\label{fig:usecase}
+\end{cpgDesignFigure}
+
+All portal roles enter through sign-in. Setu is a supporting actor for the hosted flow and supplies the consent or OTP step. The protected route uses the returned role to gate browser navigation. The dashed device and feed use cases identify the inputs to the service. Delhi OTD supplies positions and catalog data, while the onboard node supplies GPS observations and head counts through separate telemetry contracts.
+
+\clearpage
+\subsection*{4.2.2 Overall Class Diagram}
+
+An authenticated \texttt{User} holds a masked identity, a role and an optional DigiLocker ID. Figure~\ref{fig:class} groups browser types such as \texttt{User} and \texttt{EmergencyAlertRow} with the ETA estimator and edge runtime.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.59\textheight}{tikz/fig_04_class_diagram.tex}
+\caption{Browser data contracts, ETA estimator types and onboard runtime state.}
+\label{fig:class}
+\end{cpgDesignFigure}
+
+The current \texttt{LiveBusData} row contains bus and route IDs, coordinates,
+ETA in seconds, occupancy and one update time. Speed in km/h and next-stop
+name are optional. The extended v2 \texttt{BusSnapshot} contract adds revision,
+source, ETA mode and expiry, and absolute \texttt{StopArrival} times.
+Occupancy has its own observation time, source and optional capacity.
+
+A directed \texttt{RoutePattern} can serve multiple \texttt{TripInstance}
+runs. Trip identity and stop sequence identify an arrival even at a
+repeated stop, while geometry revisions bind \texttt{SpatialPaceState}
+to its path and \texttt{GpsObservation} stores source, fix and receipt times.
+
+On the edge, \texttt{TrackState} keeps crossing evidence per ID. Accepted
+events feed the deltas and totals in \texttt{OccupancyPayload}.
+
+\clearpage
+\subsection*{4.2.3 Live Bus Tracking and ETA Sequence Diagram}
+
+An onboard fix and an OTD position enter the same normalization stage in Figure~\ref{fig:seq_eta}. Ingest rejects malformed or duplicate rows, resolves source identity and obtains a directed pattern. The time-domain filter supplies predicted progress and covariance to score plausible shape edges. An accepted match returns along-route distance and optionally trusted speed to correct the temporal state at the event time. The stop tracker checks the next ordered occurrence and confirms service or departure using observations. Credible running-link and dwell evidence passes to the pace estimator, which forecasts the remaining link times and assembles stop arrivals.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.73\textheight}{tikz/fig_05_seq_tracking_eta.tex}
+\caption{Position-to-ETA sequence and browser rendering path.}
+\label{fig:seq_eta}
+\end{cpgDesignFigure}
+
+An ambiguous, off-route or stale observation can leave a raw or last trusted location for display with bounded coasting, a valid schedule fallback or an unavailable ETA. The snapshot publisher commits one revision before serving REST or emitting \texttt{bus:update}. The current client uses both a REST poll and Socket.IO for the selected bus. Its \texttt{MovementEngine} updates the Leaflet marker from the supplied positions, and the ETA label reads the numeric server field.
+
+\clearpage
+\subsection*{4.2.4 Bus Occupancy Detection Sequence Diagram}
+
+Each decoded frame is letterboxed for the ONNX detector, then class-0 head boxes are mapped back to source pixels. The local ByteTrack-style association assigns IDs from detections of different confidence levels. In Figure~\ref{fig:seq_occ}, observed, confirmed tracks pass centroids to the doorway state machine. A crossing proposal needs a valid origin, evidence of traversing the finite gate and two observations on the opposite side. An isolated box, a lateral passerby or an incomplete hesitation leaves occupancy unchanged.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.73\textheight}{tikz/fig_06_seq_occupancy_edge.tex}
+\caption[Crossing confirmation and occupancy publication]{A tracked head must cross the gate and appear twice on the far side before the counter can report a crossing. The dashed link shows the edge telemetry bridge to the backend.}
+\label{fig:seq_occ}
+\end{cpgDesignFigure}
+
+The dashed round trip to the temporal density gate is an optional research path. It checks the current box or recent observations of the same ID. The pilot uses the spatial decision directly and publishes accepted deltas and occupancy to stdout or MQTT. The final dashed message follows the MQTT-to-HTTP adapter contract for \texttt{/telemetry/occupancy}. The Driver portal implements a separate manual delta call.
+
+\clearpage
+\subsection*{4.2.5 Passenger Journey Activity Diagram}
+
+A passenger can use local sign-in or follow a hosted consent or OTP prompt. Figure~\ref{fig:act_passenger} shows where the two paths meet again. The browser opens stop search after it receives a Passenger session.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.75\textheight}{tikz/fig_07_act_passenger_journey.tex}
+\caption{Passenger sign-in, stop selection, result filtering and bus tracking.}
+\label{fig:act_passenger}
+\end{cpgDesignFigure}
+
+Typing at least two characters in either stop field requests catalog suggestions. Selecting a suggestion saves its stop ID. With both IDs present, the browser requests matching buses and presents an empty state if no matches return. The passenger can revise the stop pair or filter the returned rows by bus identifier. Selecting a row opens a separate tracking route for that ID, where a five-second poll and matching socket events update the map and the ETA, next-stop and occupancy fields. The OTD lane identifies the external source for the Delhi catalog and vehicle positions. The browser calls BusFlow APIs for both catalog and vehicle data.
+
+\clearpage
+\subsection*{4.2.6 Edge Occupancy Processing Activity Diagram}
+
+The frame loop begins by checking calibration against the source frame. Optional CLAHE and gamma transforms precede inference. The detector's input transform is reversed so the boxes and gate share source pixel coordinates. Association keeps track IDs across close or weak detections. The observed centroid is classified around the gate, and incomplete movement carries the pending state to the next frame. Figure~\ref{fig:act_occ} connects that frame loop to the publication timer.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.75\textheight}{tikz/fig_08_act_occupancy_processing.tex}
+\caption{Per-frame counting loop and wall-clock telemetry publication.}
+\label{fig:act_occ}
+\end{cpgDesignFigure}
+
+A confirmed spatial transition proposes IN or OUT and re-arms at the destination side. The optional density gate can reject the proposal after the spatial state has advanced. Both the \emph{No crossing} and \emph{Rejected candidate} paths bypass delta accumulation and go straight to the emission-interval check. Only accepted events update the deltas and occupancy. At the default one-second interval the publisher sends accumulated deltas and current occupancy, including zero deltas if the interval had no accepted event. Otherwise the interval stays open while capture continues. A graceful shutdown flushes pending deltas.
+
+\clearpage
+\subsection*{4.2.7 Bus Trip, ETA Source, and Doorway State Diagrams}
+
+ETA mode depends on the available prediction evidence. A fresh, uniquely matched fix and usable running-time references can yield \texttt{live}. A short coast or weaker evidence can result in \texttt{degraded\_live}. When live inference is unusable, an identified trip with timetable evidence can use \texttt{schedule}. With neither source, the forecast becomes \texttt{unavailable}. Figure~\ref{fig:states}(a) keeps these modes distinct from the service state of each stop occurrence. Trip reassignment resets progress and the stop cursor for the new run.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.51\textheight}{tikz/fig_09_state_trip_and_gate.tex}
+\caption{ETA provenance, ordered stop service and per-track doorway states.}
+\label{fig:states}
+\end{cpgDesignFigure}
+
+An \texttt{upcoming} occurrence becomes \texttt{at\_stop} after observed service and becomes \texttt{passed} following confirmed departure. Credible fixes can establish pass-through without a dwell sample. A verified skip sets \texttt{skipped} while the downstream route remains traversable. In Figure~\ref{fig:states}(b), a doorway track begins without an origin and establishes either exterior A or interior B by observation. For entry, strip or finite-line evidence and two observed B confirmations produce an IN proposal. A return to A before confirmation cancels it. A confirmed destination becomes the origin for the reverse path, which can propose OUT after the corresponding observations at A. This reverse path concerns one person's track. It is independent of bus trip transitions.
+
+\clearpage
+\sech{4.3 User Interface Diagrams}
+\nopagebreak[4]
+
+Figure~\ref{fig:ui_wireframes} shows Passenger search and tracking, Driver controls and Authority fleet views. All three roles enter from BusFlow's landing page. The map views share a Leaflet component and marker engine, while each portal selects the geographic context and metadata needed for its task.
+
+\begin{cpgDesignFigure}
+\cpgtikz{0.80\textheight}{tikz/fig_10_ui_wireframes_all.tex}
+\caption{BusFlow wireframes for the Passenger, Driver and Authority portals.}
+\label{fig:ui_wireframes}
+\end{cpgDesignFigure}
+
+\clearpage
+\subsection*{4.3.1 Passenger Portal}
+
+The search screen places stop inputs above the bus-number filter and result cards. \texttt{PassengerDashboard} loads the fleet and queries autocomplete and route search on user action. Tracking shows connection state, a Leaflet map and a panel with ETA, next stop, occupancy and update time. Missing buses and invalid positions have explicit states.
+
+The tracking page polls every five seconds and accepts \texttt{bus:update} for its bus ID. Polling continues during socket reconnects, and an initial request error produces a toast. The map draws ordered stops or a short trail. If a backend stop name is absent, the label uses the successor of the nearest stop. The current countdown shows \texttt{N/A} for a nonpositive ETA. Both pages append a percent sign to occupancy and color the raw value using thresholds 35 and 70. The v2 snapshot contract provides a revision for reconciling REST and socket updates, expiry for identifying stale values and absolute arrival times for a clock-adjusted countdown. The reported stop service state supports an \emph{At stop} label.
+
+\subsection*{4.3.2 Driver Dashboard}
+
+The Driver dashboard places the bus selector, route stops, count card and emergency action beside the map. It prefers a bus with published stops and highlights the nearest listed stop. The page polls every eight seconds and merges full \texttt{bus:update} rows.
+
+The count card interprets occupancy as a number of passengers out of 50. Low is below 40\%, Medium is below 75\% after Low, and High begins at 75\%. Add and Remove submit one-person deltas within the count range and merge the returned row. Emergency Alert opens the dialer and separately posts an alert. The UI displays notification outcomes if returned. The Driver map receives no marker occupancy.
+
+\subsection*{4.3.3 Authority Portal}
+
+The sidebar shows the connection state and links to each view. On Overview, staff see totals for the fleet, recent positions, routes and open alerts. The server supplies a 14-day hourly occupancy chart in IST. Live Map offers route filters, last-known positions, a stop-line overlay and popups. Buses lists the newest positions first with next stop, ETA and count. Alerts shows each alert's severity, status, message, bus, route and time.
+
+Authority refreshes by REST and listens for \texttt{bus:update}, \texttt{buses:removed} and \texttt{alert:\allowbreak{}emergency} over Socket.IO. It marks a position stale when its timestamp is invalid or older than 25 minutes. In the UI, the value 25 appears as 25\% for passengers and \(25/50\) for staff, or 50\% of the staff display capacity. The v2 contract defines a shared count and capacity with a separate occupancy expiry.
+
+\clearpage
+\endgroup
